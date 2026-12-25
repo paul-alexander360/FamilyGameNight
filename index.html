@@ -1104,7 +1104,7 @@ const n=()=>S.teams.length;
 // Take items not seen before; start over when the supply runs out.
 const fresher=(key,ids,k)=>{S.used[key]=S.used[key]||[];let f=ids.filter(i=>!S.used[key].includes(i));if(f.length<k){S.used[key]=S.used[key].filter(i=>!ids.includes(i));f=ids}const r=shuf(f).slice(0,k);S.used[key].push(...r);return r};
 const who=t=>{const p=S.teams[t].pl;return p.length&&!S.solo?p[(S.g.up[t]||0)%p.length].n:''};
-const nextWho=t=>{S.g.up[t]=(S.g.up[t]||0)+1};
+const nextWho=t=>{S.g.up[t]=(S.g.up[t]||0)+1;skipHost(t)};
 
 /* timer */
 const mmss=ms=>{const s=Math.ceil(ms/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
@@ -1180,7 +1180,7 @@ const wipe=()=>{S.teams.forEach(t=>{t.stars=0;t.pts=0});S.played=0;S.ended=false
 const progress=()=>S.ended?'The night is won':tied()?'Tied for the lead: next game breaks it':S.goal?'Game '+Math.min(S.goal,S.played+1)+' of '+S.goal:S.played?S.played+(S.played===1?' game':' games')+' played':'No limit on games';
 const finish=(order)=>{const g=S.g;tm=null;g.over=order||g.sc.map((s,t)=>[t,s]).sort((a,b)=>b[1]-a[1]);const best=g.over[0][1];g.wins=g.over.filter(r=>r[1]===best).map(r=>r[0]);g.wins.forEach(t=>S.teams[t].stars++);g.place={};g.over.forEach(([t,s])=>{const p=n()-g.over.filter(o=>o[1]>s).length;g.place[t]=p;S.teams[t].pts=(S.teams[t].pts||0)+p});S.played++;if(!S.ended&&decided()){S.ended=true;g.crown=true}fan()};
 // The next side hears its buzzer, softly, once the last sound has faded.
-const nextTurn=()=>{S.g.turn=(S.g.turn+1)%n();const g=S.g,t=g.turn;if(!S.quietTurns)setTimeout(()=>{if(S.g===g&&!g.over&&g.turn===t&&S.screen==='game')sideBuzz(t,.45)},650)};
+const nextTurn=()=>{do S.g.turn=(S.g.turn+1)%n();while(sits(S.g.turn)&&S.g.turn!==S.g.ctl);const g=S.g,t=g.turn;if(!S.quietTurns)setTimeout(()=>{if(S.g===g&&!g.over&&g.turn===t&&S.screen==='game')sideBuzz(t,.45)},650)};
 const A={
  home(){leave();stop();S.pop='';S.screen='home'},setup(){leave();stop();S.screen='setup'},key(){stop();S.screen='key'},credits(){stop();S.screen='credits'},
  mute(){S.mute=!S.mute},full(){const d=document;try{const r=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}},
@@ -1487,7 +1487,7 @@ V.trivia=g=>{const q=g.cur,t=g.turn;
 /* top answers */
 V.answers=g=>{const a=AN(),f=g.ph==='face',o=g.ph==='over';
  return frame(g,`<h2 class="q">${esc(TOPS[g.qs[g.r]][0])}</h2><div class="slab tilt"><div class="tiles" style="--r:${Math.ceil(a.length/2)}">${a.map(([al,p],i)=>{const s=g.open.includes(i)||g.late.includes(i);return`<button data-a="flip" data-v="${i}" class="${s?g.late.includes(i)?'late':'':'hid'}" ${s||f?'disabled':''}>${s?`<span>${esc(al[0])}</span><b>${p}</b>`:`<b>${i+1}</b>`}</button>`}).join('')}</div></div>`,
-  f?`${callBox('Hands up!',`Round ${g.r+1} of 4${mult()>1?', points x'+mult():''}`)}<p class="msg">Who put a hand up first?</p>${sides('face')}`
+  f?`${callBox('Hands up!',`Round ${g.r+1} of 4${mult()>1?', points x'+mult():''}`)}<p class="msg">Who put a hand up first?</p>${sides('face',sits)}`
   :`${o?turnBox(g.won,'Round won'):turnBox(g.turn,g.ph==='steal'?'One guess to steal':'Turn')}<div class="tally"><span class="x" aria-label="${g.x} strikes">${[0,1,2].map(i=>i<g.x?'<i>X</i>':'<i class="off">X</i>').join('')}</span><span class="pill">Bank <b>${g.bank}</b></span></div><p class="msg">${esc(g.msg)}</p>${o?`<div class="do">${btn('round',g.r===3?'Final scores':'Next round','','go huge','data-f')}</div><details class="judge"><summary>Judges disagree?</summary><div class="row">${S.teams.map((t,i)=>i===g.won?'':btn('give','Give to '+esc(t.name),i,'t',col(i))).join('')}</div></details>`
   :`<form id="guess"><input id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the guess" aria-label="Guess" data-f><button class="go">Check it</button>${btn('miss','Strike','','','type="button"')}</form>`}`,'ans')};
 
@@ -1553,7 +1553,7 @@ V.zoom=g=>{const q=PHOTOS[g.qs[g.i]],p=g.ph,no=`Picture ${g.i+1} of ${g.qs.lengt
 /* ringing in from somewhere else, such as a phone */
 const ringOpen=()=>{const g=S.g,all=S.teams.map((_,i)=>i);if(!g||g.over||S.screen!=='game'||S.pop||busy)return null;
  if(g.k==='trivia'&&g.cur&&g.cur.ring)return{sides:all.filter(i=>!missed(g.cur).includes(i)),reason:'trivia'};
- if(g.k==='answers'&&g.ph==='face')return{sides:all,reason:'answers'};
+ if(g.k==='answers'&&g.ph==='face')return{sides:all.filter(i=>!sits(i)),reason:'answers'};
  if(g.k==='zoom'&&g.ph==='run')return{sides:all,reason:'zoom'};return null};
 const ringIn=id=>{const o=ringOpen(),t=S.teams.findIndex(t=>t.pl.some(p=>p.id===+id));if(!o||!o.sides.includes(t))return false;
  // The one who pressed is the one who answers.
@@ -2013,6 +2013,18 @@ const boom7=(v,w)=>{const big=w[0]!=='+',red=w==='Seven!',s=red?.95:big?.85:.62;
 startGL();
 
 }
+// Added inside the main game, just before it starts (build.py puts it there).
+// Top answers with a host: the host sees the answers on their phone, so they neither ring in nor guess.
+// window.hostIds lists players who have seen this round's answers.
+const satOut=()=>S.g&&S.g.k==='answers'&&window.hostIds||[];
+const sits=t=>{const h=satOut(),pl=S.teams[t].pl;return h.length>0&&pl.length>0&&pl.every(p=>h.includes(p.id))};
+const skipHost=t=>{const h=satOut(),pl=S.teams[t].pl;if(!h.length||!pl.length||sits(t))return;while(h.includes(pl[(S.g.up[t]||0)%pl.length].id))S.g.up[t]=(S.g.up[t]||0)+1};
+window.hostChanged=()=>{if(S&&S.g&&S.g.k==='answers'&&!S.g.over){S.teams.forEach((_,t)=>skipHost(t));save();draw()}};
+// What the host's phone shows. "stage" is intro, game, or idle while the game waits behind the menu.
+window.answerSheet=()=>{if(!S)return null;const g=S.g;if(S.screen==='intro')return S.pickd==='answers'?{stage:'intro'}:null;if(!g||g.k!=='answers'||g.over)return null;if(S.screen!=='game')return{stage:'idle'};
+ return{stage:'game',key:g.qs.join()+'/'+g.r,r:g.r,q:TOPS[g.qs[g.r]][0],ph:g.ph,x:g.x,bank:g.bank,turn:S.teams[g.turn].name,ids:S.teams[g.turn].pl.map(p=>p.id),up:who(g.turn),
+  a:AN().map(([al,p],i)=>({l:al[0],o:al.slice(1,5).join(', '),p:p*mult(),up:g.open.includes(i)?1:g.late.includes(i)?2:0}))}};
+GAMES.answers.how.push('Want a host? Someone taps "Be the host" on a phone, sees the answers there and turns them over. The host sits out.');
 const boot=d=>{if(d&&d.teams)S=d;else{try{S=JSON.parse(localStorage.getItem('gamenight'))}catch(e){}if(!S||!S.teams)S=fresh()}S.used=S.used||{};if(!S.mode){S.mode='points';S.goal=5;S.played=0;S.ended=false;S.teams.forEach(t=>{t.stars=0;t.pts=0})}if(S.g&&S.g.over&&!S.g.place)S.g=null;if(S.g&&!GAMES[S.g.k])S.g=null;let id=Math.max(0,...everyone().map(p=>p.id||0));S.teams.forEach(t=>t.pl.forEach(p=>{if(!p.id)p.id=++id;if(p.c==null)p.c=free()}));if(S.tv!==3){S.teams.forEach(t=>t.pl.forEach(p=>{if(p.k!=null)p.k=TOK.findIndex(t=>t[0]===OLDTOK[p.k])}));S.tv=3}S.teams.forEach(t=>t.pl.forEach(p=>{if(p.k==null)p.k=free('k',TOK);if(p.b==null)p.b=free('b',BUZZ)}));draft();leave();if(!S.g||S.g.over||S.screen!=='game')S.screen='home';stop();draw()};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S||{});
@@ -4384,7 +4396,7 @@ const words=e=>{let t='';const eat=n=>{if(n.nodeType===3)t+=n.data;else if(n.nod
 const scan=()=>{const rent=[...document.querySelectorAll('.rd')].find(seen),root=rent||document.getElementById('app'),key=rent?'r':'a';
  const pop=root.querySelector(rent?'.r-pn':'.pop .pn'),box=pop||root,out=[];
  box.querySelectorAll(`button[data-${key}]:not(:disabled),[data-${key}].can`).forEach(e=>{const a=e.dataset[key],v=e.dataset.v||'';
-  if(!a||a==='full'||e.classList.contains('r-chip')||!(seen(e)||a==='give'))return;
+  if(!a||a==='full'||a==='key'||e.classList.contains('r-chip')||!(seen(e)||a==='give'))return;
   let label=words(e);if(a==='pawn')label=e.getAttribute('aria-label');
   let g='',gi=0;if(a==='open'){gi=+v.split(',')[0]||0;const h=e.parentNode.querySelectorAll('h3')[gi];if(h)g=h.textContent.trim()}
   const c=e.style.getPropertyValue('--c').trim();
@@ -4407,7 +4419,9 @@ const allowed=(now,pid,people,linked)=>{const no=()=>false;if(!pid)return no;
  const S=stored('gamenight'),g=S&&S.g;if(!g||g.over||S.screen!=='game')return no;
  if(g.k==='seven'&&g.seats){const i=g.seats.findIndex(s=>s.id===pid);return b=>b.a==='svbank'?+b.v===i:b.a==='svroll'&&i===g.seat}
  const t=g.k==='trivia'&&g.cur?g.cur.ring?-1:g.cur.by:g.turn,team=S.teams[t],list=TURN[g.k];if(!team||!list||!team.pl.length)return no;
- if(!turnIs(team.pl.map(p=>p.id),team.pl[(g.up&&g.up[t]||0)%team.pl.length].id))return no;return b=>list.includes(b.a)};
+ if(!turnIs(team.pl.map(p=>p.id),team.pl[(g.up&&g.up[t]||0)%team.pl.length].id))return no;return b=>list.includes(b.a)&&!(b.a==='guess'&&window.hosted)};
+// What the host of Top answers may press.
+const HOSTS=['flip','miss','round','undo','face','give'];
 const press=(b,text)=>{if(b.form){const i=b.e.querySelector('input');i.value=String(text||'').slice(0,60);i.dispatchEvent(new Event('input',{bubbles:true}));
   // Typing can redraw the form, so find it again before sending it.
   const f=document.getElementById(b.a);if(f)f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
@@ -4437,27 +4451,43 @@ document.addEventListener('visibilitychange',stayAwake);
 const ringing=()=>{try{const o=window.ringOpen&&window.ringOpen();return o&&o.sides.length?o.sides:null}catch(e){return null}};
 const COLORS=['#ff5f4c','#ff9f43','#ffd23f','#bfe54a','#55d088','#3fd0cc','#6cc8ff','#8097ff','#bd8cff','#ff93d2','#cf9d6e','#fff4e4'];
 const page=()=>window.PHONE_PAGE||(/^http/.test(location.protocol)?new URL('phone.html',location.href.split('#')[0]).href:'');
-let bus=null,code='',phones={},open=null,round=0,won=null,tries=[],timer=null,lastState='',panel=null,busy=false,ctl='',screen=null,pads={},revs={},done=[];
+let bus=null,code='',phones={},open=null,round=0,won=null,tries=[],timer=null,lastState='',panel=null,busy=false,ctl='',screen=null,pads={},revs={},done=[],hostc='',barred={key:'',ids:[]},told='';
 const run=rnd(4);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const teams=()=>{try{return JSON.parse(store('gamenight')).teams||[]}catch(e){return[]}};
 const people=()=>[].concat(...teams().map((t,i)=>(t.pl||[]).map(p=>({id:p.id,n:String(p.n||'').slice(0,24),c:COLORS[p.c]||COLORS[11],t:i})))).sort((a,b)=>a.id-b.id);
 const live=()=>Object.values(phones).filter(p=>Date.now()-p.at<26000);
 
-const state=()=>{const P=people();return{t:'state',pl:P.map(({id,n,c})=>({id,n,c})),on:[...new Set(live().map(p=>p.pid).filter(Boolean))],rid:open?open.rid:'',ctl:!!ctl&&!!phones[ctl]&&Date.now()-phones[ctl].at<60000,can:open?P.filter(p=>open.sides.includes(p.t)).map(p=>p.id):[],won}};
+const state=()=>{const P=people();return{t:'state',pl:P.map(({id,n,c})=>({id,n,c})),on:[...new Set(live().map(p=>p.pid).filter(Boolean))],rid:open?open.rid:'',ctl:!!ctl&&!!phones[ctl]&&Date.now()-phones[ctl].at<60000,can:open?P.filter(p=>open.sides.includes(p.t)&&!(window.hostIds||[]).includes(p.id)).map(p=>p.id):[],won}};
+// The host of Top answers: one phone that sees the answers. Whoever hosted keeps out until the next question.
+const sheet=()=>{try{return window.answerSheet&&window.answerSheet()||null}catch(e){return null}};
+const hostOn=()=>!!hostc&&!!phones[hostc]&&Date.now()-phones[hostc].at<60000;
+const setHost=c=>{hostc=c;store('gn-host',c||null);hostSync()};
+const hostSync=()=>{const s=sheet();if(hostc&&!s){hostc='';store('gn-host',null)}if(!s||s.key&&s.key!==barred.key)barred={key:s&&s.key||'',ids:[]};
+ const h=s&&hostOn()?phones[hostc]:null,p=h&&people().find(x=>x.id===h.pid),ids=[...new Set([...(p?[p.id]:[]),...barred.ids])];
+ window.hostIds=ids;window.hosted=!!h&&s.stage==='game';document.body.classList.toggle('hosted',!!h);
+ document.body.style.setProperty('--host',JSON.stringify((p?p.n:'Someone')+' is the host.'+(s&&/play|steal/.test(s.ph||'')?' Say your guess out loud.':'')).replace(/</g,''));
+ const now=[ids,!!h].join('/');if(now!==told){told=now;if(window.hostChanged)window.hostChanged();return true}};
+const mayHost=(cid,s)=>{if(!s||s.stage==='idle'||hostOn())return false;const p=people().find(x=>x.id===phones[cid].pid);
+ // In the middle of a turn, the only player on the side that is up cannot leave to host.
+ return!(p&&/play|steal/.test(s.ph||'')&&s.ids.length===1&&s.ids[0]===p.id)};
+const hostPad=s=>({stage:s.stage,q:s.q||'',ph:s.ph||'',r:s.r||0,x:s.x||0,bank:s.bank||0,turn:s.turn||'',up:s.up||'',
+ a:(s.a||[]).map((x,i)=>{const b=screen.all.find(b=>b.a==='flip'&&+b.v===i);return{...x,id:b?b.id:0}}),
+ btns:screen.all.filter(b=>b.a!=='flip'&&HOSTS.includes(b.a)).map(b=>({id:b.id,l:b.l,c:b.c,go:b.go,a:b.a}))});
 const tell=force=>{if(!bus)return;const s=state(),j=JSON.stringify(s);if(force||j!==lastState){lastState=j;bus.send(s)}};
 // What each phone can press now. Sent only to that phone, and only when it changes.
 const pad=cid=>{const p=phones[cid],boss=cid===ctl,P=people(),on=new Set(live().map(x=>x.pid).filter(Boolean)),ok=allowed(screen,p.pid,P,on);
  const small=b=>({id:b.id,l:b.l,c:b.c,go:b.go,on:b.on,...(b.g?{g:b.g,gi:b.gi}:{}),...(b.form?{form:1,val:b.val}:{})});
- return{t:'pad',cid,seq:0,msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
+ const s=sheet(),h=hostOn()&&hostc===cid;
+ return{t:'pad',cid,seq:0,may:mayHost(cid,s)?1:0,...(h&&s?{host:hostPad(s)}:{}),note:window.hosted&&!h&&s.ids.includes(p.pid)&&/play|steal/.test(s.ph)?(s.up&&(P.find(x=>x.id===p.pid)||{}).n!==s.up?s.up+' is guessing':'Say your guess out loud'):'',msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
   boss:boss?1:0,...(boss?{all:screen.all.slice(0,90).map(b=>({...small(b),nav:/^(home|undo|mute|exit|startp|resume)$/.test(b.a)||b.a==='pop'&&b.v?1:0}))}:{})}};
-const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify(m),k=[m.mine,m.all||[]].map(l=>l.map(b=>b.id).join()).join('|'),v=revs[cid]||(revs[cid]={n:0,k:''});
+const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify(m),k=[m.mine,m.all||[],m.host?[...m.host.a,...m.host.btns]:[]].map(l=>l.map(b=>b.id).join()).join('|'),v=revs[cid]||(revs[cid]={n:0,k:''});
  // Counts how often this phone's own buttons changed. A tap that was meant for an older set is dropped, so a
  // double tap cannot hit whatever came next, while changes elsewhere on the TV do not cancel a tap.
  if(v.k!==k){v.k=k;v.n++}m.seq=v.n;if(force||pads[cid]!==j){pads[cid]=j;bus.send(m)}};
-const share=()=>{screen=scan();if(bus)live().forEach(p=>give(p.cid))};
+const share=()=>{hostSync();screen=scan();if(bus)live().forEach(p=>give(p.cid))};
 const pressed=(cid,m)=>{if(done.includes(m.uid))return;share();const b=screen.all.find(b=>b.id===m.id),boss=cid===ctl,P=people();
- if(!b||!(boss&&m.boss||allowed(screen,phones[cid].pid,P,new Set(live().map(x=>x.pid).filter(Boolean)))(b))||m.seq!==(revs[cid]||{}).n&&!ANYTIME.includes(b.a))return give(cid,true);
+ if(!b||!(boss&&m.boss||hostOn()&&cid===hostc&&HOSTS.includes(b.a)||allowed(screen,phones[cid].pid,P,new Set(live().map(x=>x.pid).filter(Boolean)))(b))||m.seq!==(revs[cid]||{}).n&&!ANYTIME.includes(b.a))return give(cid,true);
  done.push(m.uid);if(done.length>60)done.shift();if(panel&&boss)hide();press(b,m.text);look();share()};
 const look=()=>{const sides=ringing(),k=sides&&sides.join();
  if(!sides)open=null;else if(!open||open.k!==k){open={k,sides,rid:run+(++round),at:Date.now()};won=null;tries=[];clearTimeout(timer);timer=null}
@@ -4468,20 +4498,21 @@ const judge=()=>{timer=null;const ok=tries.filter(x=>open&&x.rid===open.rid).sor
 const setCtl=c=>{ctl=c;store('gn-ctl',c||null)};
 const heard=m=>{const cid=String(m.cid||'').slice(0,20),now=Date.now();if(!cid)return;const old=phones[cid],pid=people().some(p=>p.id===m.pid)?m.pid:null;
  if(!old&&Object.keys(phones).length>40)return;
- if(m.t==='bye'){delete phones[cid];delete pads[cid];delete revs[cid];if(ctl===cid)setCtl('');paint();return tell()}
+ if(m.t==='bye'){delete phones[cid];delete pads[cid];delete revs[cid];if(ctl===cid)setCtl('');if(hostc===cid)setHost('');paint();return tell()}
  phones[cid]={at:now,pid,cid};
  if(!old||old.pid!==pid){paint();mark()}
  if(m.t==='hi'){bus.send({t:'time',cid,sent:m.sent,now});if(!old||m.ask)tell(true);else tell()}
  if(m.t==='hi'&&(m.ask||!old))give(cid,true);
  if(m.t==='press')pressed(cid,m);
  if(m.t==='ctl'){if(!m.on){if(ctl===cid)setCtl('')}else if(!ctl||ctl===cid||!phones[ctl]||now-phones[ctl].at>60000){setCtl(cid);hide()}tell(true);give(cid,true)}
+ if(m.t==='host'){const s=sheet();if(!m.on){if(hostc===cid){if(pid&&s&&/face|play|steal/.test(s.ph||'')&&!barred.ids.includes(pid)){barred.key=s.key;barred.ids.push(pid)}setHost('')}}else if(mayHost(cid,s))setHost(cid);look();give(cid,true)}
  if(m.t==='show'&&cid===ctl)panel?hide():show();
- if(m.t==='ring'&&open&&m.rid===open.rid&&pid&&open.sides.includes(people().find(p=>p.id===pid).t)&&!tries.some(x=>x.pid===pid)){
+ if(m.t==='ring'&&open&&m.rid===open.rid&&pid&&!(window.hostIds||[]).includes(pid)&&open.sides.includes(people().find(p=>p.id===pid).t)&&!tries.some(x=>x.pid===pid)){
   const at=Number.isFinite(m.at)?m.at:now;tries.push({pid,rid:m.rid,at:Math.max(open.at,now-1500,Math.min(now,at))});if(!timer)timer=setTimeout(judge,250)}};
 
-async function start(){if(bus||busy)return;busy=true;ctl=store('gn-ctl')||'';code=cleanCode(store('gn-room')||'');if(code.length!==6)code=rnd(6);store('gn-room',code);store('gn-room-at',String(Date.now()));
+async function start(){if(bus||busy)return;busy=true;ctl=store('gn-ctl')||'';hostc=store('gn-host')||'';code=cleanCode(store('gn-room')||'');if(code.length!==6)code=rnd(6);store('gn-room',code);store('gn-room-at',String(Date.now()));
  try{bus=await room(code,'host',heard,()=>{paint();if(bus&&bus.up){lastState='';tell(true)}})}finally{busy=false}look();paint()}
-function stop(){if(bus)bus.close();bus=null;phones={};setCtl('');pads={};revs={};store('gn-room',null);store('gn-room-at',null);hide();mark()}
+function stop(){if(bus)bus.close();bus=null;phones={};setCtl('');setHost('');pads={};revs={};store('gn-room',null);store('gn-room-at',null);hide();mark()}
 
 /* panel */
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -4491,6 +4522,7 @@ const css=el('style');css.textContent=`.phx{position:fixed;top:0;left:0;right:0;
 .phx section{flex:1 1 17rem;max-width:30rem}.phx h2{font-size:2.2rem}.phx p{margin:.5rem 0;font-size:1.25rem}
 .phx .phcode{font:400 2.4rem/1.1 "Lilita One",sans-serif;letter-spacing:.12em;color:#ffd23f}
 .phx ul{list-style:none;padding:0;margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.4rem}.phx li{background:var(--c);color:#1a1030;border-radius:2rem;padding:.25rem .9rem;font-weight:800}.phx li.no{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px #7f9be0;font-weight:500}
+body.hosted #guess>input,body.hosted #guess>.go{display:none}body.hosted .gm.ans .side .msg::after{content:var(--host);display:block;color:#ffc62e;font-weight:700}
 .phx a{overflow-wrap:anywhere}.phx .b{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}`;
 const qr=text=>{const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
  const w=document.createElement('div');w.innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="Code to scan with a phone camera" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`;return w.firstChild};
