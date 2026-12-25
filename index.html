@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Party games for the living room TV, for 2 to 12 players in teams or solo. Players get a name, a color and one of 24 glossy 3D game tokens, such as chess pieces. One person runs it while everyone plays out loud: trivia board, top answers, a tilted 3D board game with a card deck and hopping tokens, reverse charades, a spin the wheel letter puzzle and zoomed-in pictures. Bold plum, coral and yellow game show look, with team scores and wins. Similar to Family Feud, Wheel of Fortune, Sorry and charades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
-<style>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#17105c"><link rel="icon" href="icon-192.png"><style>
 :root{color-scheme:dark;--bg:#17105c;--deep:rgba(16,9,66,.88);--lift:#3a2ba6;--ink:#fff4e4;--dim:#cfc8ff;--dark:#1b0f38;--gold:#ffc62e;--red:#ff6a55;--blue:#62c6ff;--yellow:#ffd23f;--green:#6fe0a8}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;font-size:clamp(15px,calc(.75vw + .9vh),42px)}
@@ -4406,6 +4406,19 @@ const press=(b,text)=>{if(b.form){const i=b.e.querySelector('input');i.value=Str
   // Typing can redraw the form, so find it again before sending it.
   const f=document.getElementById(b.a);if(f)f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
  else if(b.e.click)b.e.click();else b.e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))};
+// Keeps the picture on the TV clean when a phone is mirrored: full screen, sideways and awake.
+// Going full screen needs a tap, so if it drops out (a swipe, a call), the next tap anywhere brings it back.
+// The game's own Full screen button still turns it off, and then it stays off.
+const touch=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const isFull=()=>!!document.fullscreenElement||!!(window.matchMedia&&matchMedia('(display-mode:fullscreen)').matches);
+let wantFull=touch(),wakeLock=null,asking=false,went=0;
+const quiet=p=>{if(p&&p.catch)p.catch(()=>{})};
+const sideways=()=>{try{quiet(screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape'))}catch(e){}};
+const stayAwake=async()=>{if(asking||document.hidden||!navigator.wakeLock||wakeLock&&!wakeLock.released)return;asking=true;try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}asking=false};
+const goFull=()=>{const d=document.documentElement;if(isFull()||!d.requestFullscreen||Date.now()-went<300)return;went=Date.now();try{const p=d.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(sideways,()=>{})}catch(e){}};
+addEventListener('click',e=>{if(!e.isTrusted)return;stayAwake();const b=e.target.closest&&e.target.closest('[data-a=full],[data-r=full]');if(b){wantFull=!isFull();return}if(wantFull)goFull()},true);
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)sideways()});
+document.addEventListener('visibilitychange',stayAwake);
 // Phone buzzers, main game side. It needs these from the game:
 //  - window.ringOpen(): null while nobody can ring in, or {sides: [numbers of the sides that can]}
 //  - window.ringIn(id): that player rings in, with their own sound; false if it came too late
@@ -4495,9 +4508,9 @@ if(canLink()&&page()&&store('gn-room')&&Date.now()-(+store('gn-room-at')||0)<12*
 setInterval(look,400);look();
 // tv.html opens the game here. One press of OK on the remote lets the TV play sound and fill the screen.
 if(location.hash==='#tv'){const w=el('div','phx'),d=el('div'),s=el('section'),b=el('button','go huge','Start'),old=!(window.CSS&&CSS.supports('aspect-ratio','1')&&CSS.supports('width','1cqw'));
- s.append(el('h2','','Family Game Night'),el('p','',old?"This TV's web browser is an older one, so some screens may look wrong. If so, open the game on a phone and mirror it to the TV.":'Press OK on the remote to begin.'));
+ s.append(el('h2','','Family Game Night'),el('p','',old?"This TV's web browser is an older one, so some screens may look wrong. If so, open the game on a phone and mirror it to the TV.":touch()?'Tap Start. The game fills the screen and turns sideways.':'Press OK on the remote to begin.'));
  const key=e=>{if(!/^(Enter| |Escape|Arrow.*)$/.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' ')b.click()};addEventListener('keydown',key,true);
- b.onclick=()=>{w.remove();removeEventListener('keydown',key,true);try{const q=document.documentElement.requestFullscreen();q&&q.catch&&q.catch(()=>{})}catch(e){}show()};s.append(b);d.append(s);w.append(d);document.body.append(w);b.focus()}
+ b.onclick=()=>{w.remove();removeEventListener('keydown',key,true);goFull();show()};s.append(b);d.append(s);w.append(d);document.body.append(w);b.focus()}
 })();
 }
 </script></body></html>
