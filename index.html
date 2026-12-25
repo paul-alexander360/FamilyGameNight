@@ -4437,7 +4437,7 @@ document.addEventListener('visibilitychange',stayAwake);
 const ringing=()=>{try{const o=window.ringOpen&&window.ringOpen();return o&&o.sides.length?o.sides:null}catch(e){return null}};
 const COLORS=['#ff5f4c','#ff9f43','#ffd23f','#bfe54a','#55d088','#3fd0cc','#6cc8ff','#8097ff','#bd8cff','#ff93d2','#cf9d6e','#fff4e4'];
 const page=()=>window.PHONE_PAGE||(/^http/.test(location.protocol)?new URL('phone.html',location.href.split('#')[0]).href:'');
-let bus=null,code='',phones={},open=null,round=0,won=null,tries=[],timer=null,lastState='',panel=null,busy=false,ctl='',screen=null,seq=0,sig='',pads={},done=[];
+let bus=null,code='',phones={},open=null,round=0,won=null,tries=[],timer=null,lastState='',panel=null,busy=false,ctl='',screen=null,pads={},revs={},done=[];
 const run=rnd(4);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const teams=()=>{try{return JSON.parse(store('gamenight')).teams||[]}catch(e){return[]}};
@@ -4449,12 +4449,15 @@ const tell=force=>{if(!bus)return;const s=state(),j=JSON.stringify(s);if(force||
 // What each phone can press now. Sent only to that phone, and only when it changes.
 const pad=cid=>{const p=phones[cid],boss=cid===ctl,P=people(),on=new Set(live().map(x=>x.pid).filter(Boolean)),ok=allowed(screen,p.pid,P,on);
  const small=b=>({id:b.id,l:b.l,c:b.c,go:b.go,on:b.on,...(b.g?{g:b.g,gi:b.gi}:{}),...(b.form?{form:1,val:b.val}:{})});
- return{t:'pad',cid,seq,msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
+ return{t:'pad',cid,seq:0,msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
   boss:boss?1:0,...(boss?{all:screen.all.slice(0,90).map(b=>({...small(b),nav:/^(home|undo|mute|exit|startp|resume)$/.test(b.a)||b.a==='pop'&&b.v?1:0}))}:{})}};
-const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify({...m,seq:0});if(force||pads[cid]!==j){pads[cid]=j;bus.send(m)}};
-const share=()=>{screen=scan();const s=screen.all.map(b=>b.id).join();if(s!==sig){sig=s;seq++}if(bus)live().forEach(p=>give(p.cid))};
+const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify(m),k=[m.mine,m.all||[]].map(l=>l.map(b=>b.id).join()).join('|'),v=revs[cid]||(revs[cid]={n:0,k:''});
+ // Counts how often this phone's own buttons changed. A tap that was meant for an older set is dropped, so a
+ // double tap cannot hit whatever came next, while changes elsewhere on the TV do not cancel a tap.
+ if(v.k!==k){v.k=k;v.n++}m.seq=v.n;if(force||pads[cid]!==j){pads[cid]=j;bus.send(m)}};
+const share=()=>{screen=scan();if(bus)live().forEach(p=>give(p.cid))};
 const pressed=(cid,m)=>{if(done.includes(m.uid))return;share();const b=screen.all.find(b=>b.id===m.id),boss=cid===ctl,P=people();
- if(!b||!(boss&&m.boss||allowed(screen,phones[cid].pid,P,new Set(live().map(x=>x.pid).filter(Boolean)))(b))||m.seq!==seq&&!ANYTIME.includes(b.a))return give(cid,true);
+ if(!b||!(boss&&m.boss||allowed(screen,phones[cid].pid,P,new Set(live().map(x=>x.pid).filter(Boolean)))(b))||m.seq!==(revs[cid]||{}).n&&!ANYTIME.includes(b.a))return give(cid,true);
  done.push(m.uid);if(done.length>60)done.shift();if(panel&&boss)hide();press(b,m.text);look();share()};
 const look=()=>{const sides=ringing(),k=sides&&sides.join();
  if(!sides)open=null;else if(!open||open.k!==k){open={k,sides,rid:run+(++round),at:Date.now()};won=null;tries=[];clearTimeout(timer);timer=null}
@@ -4465,7 +4468,7 @@ const judge=()=>{timer=null;const ok=tries.filter(x=>open&&x.rid===open.rid).sor
 const setCtl=c=>{ctl=c;store('gn-ctl',c||null)};
 const heard=m=>{const cid=String(m.cid||'').slice(0,20),now=Date.now();if(!cid)return;const old=phones[cid],pid=people().some(p=>p.id===m.pid)?m.pid:null;
  if(!old&&Object.keys(phones).length>40)return;
- if(m.t==='bye'){delete phones[cid];delete pads[cid];if(ctl===cid)setCtl('');paint();return tell()}
+ if(m.t==='bye'){delete phones[cid];delete pads[cid];delete revs[cid];if(ctl===cid)setCtl('');paint();return tell()}
  phones[cid]={at:now,pid,cid};
  if(!old||old.pid!==pid){paint();mark()}
  if(m.t==='hi'){bus.send({t:'time',cid,sent:m.sent,now});if(!old||m.ask)tell(true);else tell()}
@@ -4478,7 +4481,7 @@ const heard=m=>{const cid=String(m.cid||'').slice(0,20),now=Date.now();if(!cid)r
 
 async function start(){if(bus||busy)return;busy=true;ctl=store('gn-ctl')||'';code=cleanCode(store('gn-room')||'');if(code.length!==6)code=rnd(6);store('gn-room',code);store('gn-room-at',String(Date.now()));
  try{bus=await room(code,'host',heard,()=>{paint();if(bus&&bus.up){lastState='';tell(true)}})}finally{busy=false}look();paint()}
-function stop(){if(bus)bus.close();bus=null;phones={};setCtl('');pads={};store('gn-room',null);store('gn-room-at',null);hide();mark()}
+function stop(){if(bus)bus.close();bus=null;phones={};setCtl('');pads={};revs={};store('gn-room',null);store('gn-room-at',null);hide();mark()}
 
 /* panel */
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -4509,7 +4512,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 // While the panel is open, keys belong to it and not to the game.
 addEventListener('keydown',e=>{if(!panel)return;e.stopImmediatePropagation();if(e.key==='Escape')hide();else if(e.key==='Enter'&&!panel.contains(document.activeElement)){e.preventDefault();hide()}},true);
 let due=0;new MutationObserver(()=>{if(!due)due=requestAnimationFrame(()=>{due=0;look()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
-setInterval(()=>{if(!bus)return;for(const c in phones)if(Date.now()-phones[c].at>60000){delete phones[c];delete pads[c]}mark();paint();tell(true)},8000);
+setInterval(()=>{if(!bus)return;for(const c in phones)if(Date.now()-phones[c].at>60000){delete phones[c];delete pads[c];delete revs[c]}mark();paint();tell(true)},8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bus)bus.wake()});
 // After a reload the same room carries on, so phones stay linked.
 if(canLink()&&page()&&store('gn-room')&&Date.now()-(+store('gn-room-at')||0)<12*3600e3)start();
