@@ -1079,7 +1079,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const GAMES={
- trivia:{name:'Trivia board',c:'--yellow',line:'Pick a category, answer, or steal',how:['Teams take turns picking a square. Bigger numbers are harder.','Talk it over, then say one answer out loud. Tap the answer the team chose.','Wrong? Anyone else can ring in to steal for half the points. Tap whoever was first, then tap their answer. A team that missed cannot ring in again.']},
+ trivia:{name:'Trivia board',c:'--yellow',line:'Pick a category, answer, or steal',how:['Teams take turns picking a square. Bigger numbers are harder.','You have one minute to talk it over. Say one answer out loud, then tap it.','Wrong or out of time? The others get 20 seconds to ring in and steal for half the points. Tap whoever was first. They get one minute to answer. A team that missed cannot ring in again.']},
  answers:{name:'Top answers',c:'--blue',line:'Guess the most popular answers',how:['First hand up gets the board for their team. Teammates guess in turn.','Type each guess, or tap a tile to flip it yourself. Three strikes and the other teams each get one try to steal.','Later rounds are worth double and triple. Points are this game\'s own estimates, not a real survey.']},
  board:{name:'Bump home',c:'--red',line:'A race around the board',how:['Draw a card and move a token around the board and into your home.','Only a card from 1 to 5, or a Bump card, can bring a token out of Start.','Land on another team and they go back to their start. Land on an arrow in another color and slide to its end, bumping rivals on the way.','The first team with every token home wins.']},
  act:{name:'Back to the TV',c:'--green',line:'Everyone acts, one person guesses',how:['One player stands with their back to the TV. The rest of their team sees the word.','The whole team acts it out together. No talking and no sounds.','Each player gets one turn of 2 minutes. Every word guessed is a point.']},
@@ -1204,9 +1204,9 @@ const A={
  wipe(){wipe()},rules(){leave();stop();S.screen='rules'},mode(m){S.mode=m;S.ended=S.ended&&decided()},goal(k){S.goal=+k;S.ended=S.ended&&decided()},
  crown(){stop();S.ended=true;S.screen='crown';fan()},again(){wipe();S.g=null;S.screen='home'},more(){S.ended=false;S.goal=0;S.screen='home'},
  /* trivia */
- open(v){const[c,r]=v.split(',').map(Number),g=S.g;g.cur={c,r,by:g.turn,ord:shuf([1,2,3,4]),out:[],tries:0,show:false,msg:''};tap();clock(30,timeUp)},
+ open(v){const[c,r]=v.split(',').map(Number),g=S.g;g.cur={c,r,by:g.turn,ord:shuf([1,2,3,4]),out:[],tries:0,show:false,msg:''};tap();clock(60,timeUp)},
  ans(k){const g=S.g,q=g.cur;k=+k;if(q.show||q.ring||q.out.includes(k))return;const v=pts();if(k===1){g.sc[q.by]+=v;q.show=true;q.msg=S.teams[q.by].name+' gets '+v+' points!';tm=null;good()}else{q.out.push(k);bad();pass()}},
- pass(){pass()},ring(t){const q=S.g.cur;if(!q.ring||missed(q).includes(+t))return;q.ring=false;q.by=+t;q.msg='You rang in first! What is your answer?';sideBuzz(q.by);clock(20,timeUp)},reveal(){S.g.cur.show=true;S.g.cur.ring=false;S.g.cur.msg='No points this time.';tm=null},
+ pass(){pass()},ring(t){const q=S.g.cur;if(!q.ring||missed(q).includes(+t))return;q.ring=false;q.by=+t;q.msg='You rang in first! What is your answer?';sideBuzz(q.by);clock(60,timeUp)},reveal(){S.g.cur.show=true;S.g.cur.ring=false;S.g.cur.msg='No points this time.';tm=null},
  next(){const g=S.g;g.done.push(g.cur.c+','+g.cur.r);nextWho(g.turn);g.cur=null;nextTurn();if(g.done.length===20)finish()},
  /* top answers */
  face(t){const g=S.g;g.ctl=g.turn=+t;g.ph='play';g.msg='';sideBuzz(+t)},
@@ -1280,7 +1280,8 @@ const sync=()=>{if(S.solo)S.teams.forEach(t=>{t.name=t.pl[0].n})};
 const count=k=>{if(k!=='solo'&&!S.solo&&+k===n())return;const p=everyone();if(k==='solo'){const st=S.solo?S.teams:[];S.teams=p.map(x=>({name:x.n,stars:(st.find(t=>t.pl[0]===x)||{stars:0}).stars,pl:[x]}));S.solo=true}
  else{k=+k;if(S.solo){S.solo=false;S.teams=NAMES.slice(0,k).map(n=>({name:n,stars:0,pl:[]}));p.forEach(add)}else{while(n()<k)S.teams.push({name:NAMES[n()],stars:0,pl:[]});while(n()>k)S.teams.pop().pl.forEach(add);p.length&&Math.max(...S.teams.map(t=>t.pl.length))-Math.min(...S.teams.map(t=>t.pl.length))>1&&A.mix()}}S.g=null;wipe()};
 const add=p=>S.teams.reduce((a,b)=>b.pl.length<a.pl.length?b:a).pl.push(p);
-const timeUp=()=>{const q=S.g&&S.g.cur;if(!q)return;q.msg=q.ring?'Time is up! Last chance to ring in.':'Time is up! Answer now or pass.';bad();draw()};
+// Out of time to answer counts as a miss, so the others can ring in. Nobody rang in: show the answer.
+const timeUp=()=>{const q=S.g&&S.g.cur;if(!q||q.show)return;const ring=q.ring;act(ring?'reveal':'pass');q.msg=ring?'Nobody rang in.':'Time is up! '+q.msg;bad();save();draw()};
 const pts=()=>{const q=S.g.cur;return(q.r+1)*100/(q.tries?2:1)};
 // Sides that already missed or passed on this question cannot ring in for it again.
 const missed=q=>q.miss=q.miss||[];
