@@ -38,7 +38,7 @@ input{width:100%;background:var(--ink);color:#1b0f38;border:0;border-radius:12px
 body.won{background:var(--c)}body.won #say,body.won .top b{color:#1b0f38}
 .acts{display:grid;gap:10px;margin-bottom:12px}.play:has(#buzz[hidden]){flex:none;padding:24px 0}.acts:empty{display:none}.acts button{background:#4a35c4;font-size:19px;min-height:54px}.acts .gold{background:var(--gold);color:#1b0f38}.acts .tint{background:var(--c);color:#1b0f38}.acts .on{box-shadow:0 0 0 3px #fff}
 .first button{min-height:76px;font-size:24px}.many{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.many button{overflow-wrap:anywhere}.nav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.nav button{background:#0f0842;font-size:16px;min-height:48px}
-.type{display:flex;gap:8px}.txt{font:700 19px Figtree,sans-serif;letter-spacing:0;text-align:left;text-transform:none;margin:0;flex:1}.type button{min-height:54px}.tmsg{margin:10px 0;min-height:24px;font-weight:700}.wide{width:100%;margin-bottom:6px;background:#0f0842}
+.type{display:flex;gap:8px}.txt{font:700 19px Figtree,sans-serif;letter-spacing:0;text-align:left;text-transform:none;margin:0;flex:1}.type button{min-height:54px}.acts .back{background:#0f0842;font-size:17px}.tmsg{margin:10px 0;min-height:24px;font-weight:700}.wide{width:100%;margin-bottom:6px;background:#0f0842}
 .net{border-radius:12px;background:#0f0842;color:var(--ink);padding:10px 14px;margin-bottom:12px}
 @media(orientation:landscape) and (max-height:520px){.play+.dim{display:none}.play{flex-direction:row;gap:44px;padding:0}#say{flex:1;justify-content:center}#buzz{width:min(66vh,44vw);margin:22px}}
 @media(prefers-reduced-motion:reduce){#buzz.live{animation:none;box-shadow:0 0 0 12px #fff,0 0 0 20px #ffd23f,0 0 0 24px #7a4a06}}
@@ -181,7 +181,7 @@ async function join(c){if(bus)quit();code=c;const saved=mem.get('who',{});pid=sa
  const b=await room(c,'phone',hear,()=>{if(bus===b&&b.up)hi(1);render()});if(code!==c)return b.close();bus=b;lastHeard=0;clearInterval(beat);beat=setInterval(()=>{hi();render()},8000);[600,1800,3500].forEach(t=>setTimeout(()=>{if(bus===b&&!game)hi(1)},t));render()}
 function hear(m){if(m.t==='state'&&Array.isArray(m.pl)){lastHeard=Date.now();const was=game;game={pl:m.pl.slice(0,20),on:m.on||[],ctl:!!m.ctl,rid:m.rid||'',can:m.can||[],won:m.won};if(pid&&!me())pid=0;
    if(game.won===pid&&pid&&!(was&&was.won===pid))shake([120,60,220]);render()}
- if(m.t==='pad'&&m.cid===cid&&Array.isArray(m.mine)){lastHeard=Date.now();const had=pad&&pad.mine.length,was=pad&&pad.boss;pad={seq:m.seq,msg:String(m.msg||''),mine:m.mine,boss:!!m.boss,all:m.all||[]};
+ if(m.t==='pad'&&m.cid===cid&&Array.isArray(m.mine)){lastHeard=Date.now();const had=pad&&pad.mine.length,was=pad&&pad.boss;pad={seq:m.seq,msg:String(m.msg||''),mine:m.mine,boss:!!m.boss,all:m.all||[]};if(![...pad.mine,...pad.all].some(b=>b.g))topic='';
    if(pad.boss&&!was)tab='run';if(!pad.boss)tab='play';if(pid&&!had&&pad.mine.length)shake([70,50,70]);render()}
  // Work out how far this phone's clock is from the game's, trusting the fastest round trip.
  if(m.t==='time'&&m.cid===cid){lastHeard=Date.now();const trip=lastHeard-m.sent;if(trip>=0&&trip<=best+30){best=trip;offset=m.now+trip/2-lastHeard}}}
@@ -192,7 +192,12 @@ let last=0;const bigPress=()=>{const b=main();if(!b)return ring();if(Date.now()-
 const padButton=(b,boss)=>b.form?el('form',{className:'type',onsubmit(e){e.preventDefault();const i=e.target.querySelector('input');if(!i.value.trim())return;send(b,boss,i.value);delete typing[b.id];i.value=''}},
   el('input',{className:'txt',id:'f'+b.id,'aria-label':b.l,placeholder:b.l,maxLength:60,autocomplete:'off',value:typing[b.id]??b.val??'',oninput(e){typing[b.id]=e.target.value}}),el('button',{className:'gold',textContent:'Send'}))
  :el('button',{className:(b.go?'gold ':'')+(b.on?'on ':'')+(b.c?'tint':''),...(b.c?{c:b.c}:{}),onclick:()=>send(b,boss)},b.l||'Button');
-const fill=(box,list,boss)=>{const k=JSON.stringify(list);if(box._k===k)return;const f=document.activeElement,id=f&&box.contains(f)?f.id:'';box._k=k;box.replaceChildren(...list.map(b=>padButton(b,boss)));const n=id&&document.getElementById(id);if(n)n.focus()};
+// Trivia squares come as topic and value: pick the topic first, then one of the values left in it.
+let topic='';
+const topics=l=>[...new Map(l.filter(b=>b.g).sort((a,b)=>a.gi-b.gi).map(b=>[b.gi,b.g]))];
+const topicWords=l=>{const t=topics(l);if(!t.length)return'';if(topic!==''&&!t.some(x=>x[0]===topic))topic='';return topic===''?'Pick a topic':t.find(x=>x[0]===topic)[1]};
+const squares=(l,boss)=>topic===''?topics(l).map(([gi,g])=>el('button',{onclick(){topic=gi;shake(20);render()}},g)):[...l.filter(b=>b.gi===topic&&b.g).map(b=>padButton({...b,go:1},boss)),el('button',{className:'back',onclick(){topic='';render()}},'Back to topics')];
+const fill=(box,list,boss)=>{const say=list.some(b=>b.g)?topicWords(list):'',k=JSON.stringify([list,say&&topic]);if(box._k===k)return;const f=document.activeElement,id=f&&box.contains(f)?f.id:'';box._k=k;box.replaceChildren(...(say?squares(list,boss):[]),...list.filter(b=>!b.g).map(b=>padButton(b,boss)));const n=id&&document.getElementById(id);if(n)n.focus()};
 const control=on=>{if(bus)bus.send({t:'ctl',cid,pid,on:on?1:0})};
 const ring=()=>{const now=Date.now();if(!game||!game.rid||!game.can.includes(pid)||sentFor===game.rid)return shake(20);sentFor=game.rid;shake(60);
  const rid=game.rid,m={t:'ring',cid,pid,rid,at:Math.round(now+offset)};[0,300,900].forEach(t=>setTimeout(()=>{if(bus&&game&&game.rid===rid)bus.send(m)},t));render()};
@@ -209,12 +214,12 @@ function render(){if(!code||!V)return;const alive=bus&&bus.up&&Date.now()-lastHe
  const act=main(),rest=pad?pad.mine.filter(b=>b!==act):[];fill($('acts'),live?[]:rest,false);const rk=[game.ctl,pad&&pad.boss].join();if($('run')._k!==rk){$('run')._k=rk;$('run').replaceChildren(runButton())}
  $('buzz').hidden=!act&&!live&&rest.length>1;$('buzz').textContent=act?act.big:'BUZZ';$('buzz').style.fontSize=act&&act.big.length>5?'min(11vw,7vh,54px)':'';
  color(p.c);$('me').textContent=p.n;$('net').textContent=net;$('net').hidden=!net;document.body.className=mine?'won':'';
- const say=mine?'You rang in first!':live?(sent?'Ringing in...':'Ring in now!'):act||rest.length?(pad.msg&&pad.msg.length<70?pad.msg:'Your turn!'):game.rid?'Your side already had a turn':w?w.n+' rang in first':'Get ready';if($('say').textContent!==say)$('say').textContent=say;
+ const say=mine?'You rang in first!':live?(sent?'Ringing in...':'Ring in now!'):act||rest.length?topicWords(rest)||(pad.msg&&pad.msg.length<70?pad.msg:'Your turn!'):game.rid?'Your side already had a turn':w?w.n+' rang in first':'Get ready';if($('say').textContent!==say)$('say').textContent=say;
  $('buzz').className=($('buzz').classList.contains('down')?'down ':'')+((live&&!sent)||act?'live':mine?'':'off')}
 function runButton(){return pad&&pad.boss?el('button',{className:'wide',textContent:'Go to the game controls',onclick(){tab='run';view='';render()}}):!game.ctl?el('button',{className:'wide',textContent:'Run the game from this phone',onclick:()=>control(1)}):''}
 // The phone in control: every button now on the TV, the main ones first.
 function runView(net,p){const all=pad.all,$=i=>document.getElementById(i);if(view!=='run'){view='run';document.body.className='';V.replaceChildren(el('p',{id:'net',className:'net'}),el('div',{className:'top'},el('b',{textContent:'Game controls'}),el('button',{id:'tobuzz',onclick(){tab='play';view='';render()}})),el('p',{id:'tmsg',className:'tmsg'}),el('div',{id:'amain',className:'acts first'}),el('div',{id:'aall',className:'acts many'}),el('div',{id:'anav',className:'acts nav'}),el('div',{className:'acts nav'},el('button',{textContent:'Show or hide the join code',onclick:()=>bus.send({t:'show',cid,pid})}),el('button',{textContent:'Hand over control',onclick(){control(0);tab='play'}})))}
- $('net').textContent=net;$('net').hidden=!net;$('tobuzz').textContent=p?'My buzzer':'Pick my name';$('tmsg').textContent=pad.msg;
+ $('net').textContent=net;$('net').hidden=!net;$('tobuzz').textContent=p?'My buzzer':'Pick my name';$('tmsg').textContent=topicWords(all)||pad.msg;
  const first=all.filter(b=>b.form||b.go&&!b.nav);fill($('amain'),first,true);fill($('aall'),all.filter(b=>!first.includes(b)&&!b.nav),true);fill($('anav'),all.filter(b=>b.nav),true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(bus){bus.wake();hi(1)}}});
 addEventListener('hashchange',()=>{const c=cleanCode(location.hash);if(c.length===6&&c!==code)join(c)});

@@ -4385,9 +4385,9 @@ const scan=()=>{const rent=[...document.querySelectorAll('.rd')].find(seen),root
  box.querySelectorAll(`button[data-${key}]:not(:disabled),[data-${key}].can`).forEach(e=>{const a=e.dataset[key],v=e.dataset.v||'';
   if(!a||a==='full'||e.classList.contains('r-chip')||!(seen(e)||a==='give'))return;
   let label=words(e);if(a==='pawn')label=e.getAttribute('aria-label');
-  if(a==='open'){const h=e.parentNode.querySelectorAll('h3')[+v.split(',')[0]];if(h)label=h.textContent.trim()+': '+label}
+  let g='',gi=0;if(a==='open'){gi=+v.split(',')[0]||0;const h=e.parentNode.querySelectorAll('h3')[gi];if(h)g=h.textContent.trim()}
   const c=e.style.getPropertyValue('--c').trim();
-  out.push({e,a,v,id:number(key+a+'|'+v),l:label,go:e.classList.contains('go')?1:0,c:/^#[0-9a-f]{6}$/i.test(c)?c:'',on:e.classList.contains('on')||e.classList.contains('sel')?1:0})});
+  out.push({e,a,v,g,gi,id:number(key+a+'|'+v),l:label,go:e.classList.contains('go')?1:0,c:/^#[0-9a-f]{6}$/i.test(c)?c:'',on:e.classList.contains('on')||e.classList.contains('sel')?1:0})});
  box.querySelectorAll('form[id]').forEach(e=>{const i=e.querySelector('input');if(i&&seen(e))out.push({e,a:e.id,v:'',id:number('form'+e.id),l:i.placeholder||i.getAttribute('aria-label')||'Type here',form:1,val:e.id==='addp'?i.value.slice(0,40):''})});
  const m=[...box.querySelectorAll(rent?'.r-msg':'.msg')].find(seen);
  return{rent:!!rent,busy:!!rent&&rent.classList.contains('busy'),pop:pop?pop.className:'',all:out,msg:m?words(m).slice(0,160):''}};
@@ -4447,7 +4447,7 @@ const state=()=>{const P=people();return{t:'state',pl:P.map(({id,n,c})=>({id,n,c
 const tell=force=>{if(!bus)return;const s=state(),j=JSON.stringify(s);if(force||j!==lastState){lastState=j;bus.send(s)}};
 // What each phone can press now. Sent only to that phone, and only when it changes.
 const pad=cid=>{const p=phones[cid],boss=cid===ctl,P=people(),on=new Set(live().map(x=>x.pid).filter(Boolean)),ok=allowed(screen,p.pid,P,on);
- const small=b=>({id:b.id,l:b.l,c:b.c,go:b.go,on:b.on,...(b.form?{form:1,val:b.val}:{})});
+ const small=b=>({id:b.id,l:b.l,c:b.c,go:b.go,on:b.on,...(b.g?{g:b.g,gi:b.gi}:{}),...(b.form?{form:1,val:b.val}:{})});
  return{t:'pad',cid,seq,msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
   boss:boss?1:0,...(boss?{all:screen.all.slice(0,90).map(b=>({...small(b),nav:/^(home|undo|mute|exit|startp|resume)$/.test(b.a)||b.a==='pop'&&b.v?1:0}))}:{})}};
 const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify({...m,seq:0});if(force||pads[cid]!==j){pads[cid]=j;bus.send(m)}};
