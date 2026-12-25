@@ -207,7 +207,7 @@ function render(){if(!code||!V)return;const alive=bus&&bus.up&&Date.now()-lastHe
  if(view!=='play'){view='play';V.replaceChildren(el('p',{id:'net',className:'net',role:'status'}),el('div',{className:'top'},el('b',{id:'me'}),el('button',{textContent:'Not you?',onclick(){choose(0)}})),el('div',{className:'play'},el('p',{id:'say',role:'status'}),bigButton(bigPress)),el('div',{id:'acts',className:'acts'}),el('div',{id:'run'}))}
  const $=i=>document.getElementById(i),live=!!game.rid&&game.can.includes(pid),w=game.won&&game.pl.find(x=>x.id===game.won),sent=live&&sentFor===game.rid,mine=w&&w.id===pid;
  const act=main(),rest=pad?pad.mine.filter(b=>b!==act):[];fill($('acts'),live?[]:rest,false);const rk=[game.ctl,pad&&pad.boss].join();if($('run')._k!==rk){$('run')._k=rk;$('run').replaceChildren(runButton())}
- $('buzz').hidden=!act&&!live&&rest.length>0;$('buzz').textContent=act?act.big:'BUZZ';$('buzz').style.fontSize=act&&act.big.length>5?'min(11vw,7vh,54px)':'';
+ $('buzz').hidden=!act&&!live&&rest.length>1;$('buzz').textContent=act?act.big:'BUZZ';$('buzz').style.fontSize=act&&act.big.length>5?'min(11vw,7vh,54px)':'';
  color(p.c);$('me').textContent=p.n;$('net').textContent=net;$('net').hidden=!net;document.body.className=mine?'won':'';
  const say=mine?'You rang in first!':live?(sent?'Ringing in...':'Ring in now!'):act||rest.length?(pad.msg&&pad.msg.length<70?pad.msg:'Your turn!'):game.rid?'Your side already had a turn':w?w.n+' rang in first':'Get ready';if($('say').textContent!==say)$('say').textContent=say;
  $('buzz').className=($('buzz').classList.contains('down')?'down ':'')+((live&&!sent)||act?'live':mine?'':'off')}

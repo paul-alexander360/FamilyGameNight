@@ -395,6 +395,8 @@ main.bd.sv{overflow-x:clip;grid-template-columns:auto minmax(0,1fr) 25rem;grid-t
 /* Short upright screens, such as a phone browser with its bars showing: one row of names, without tokens. */
 @media(max-width:640px) and (max-height:760px){.sv-tray{width:min(80%,calc((100vh - 24rem)*1.389));width:min(80%,calc((100dvh - 24rem)*1.389))}.sv-seats:not(.some):not(.many){grid-template-columns:repeat(var(--k),minmax(0,1fr))}.sv-seats .tk{display:none}.sv-seats .sv-seat{--tw:0rem;grid-template-columns:minmax(0,1fr);text-align:center}.sv-seats .pt{justify-content:center}.bd.sv .do button{padding:.35rem}.bd.sv .side .msg{min-height:1.4em}}
 @media(max-width:640px){#app .sv-bar h2{font-size:1.2rem}#app .sv-bar .pill{padding:.25rem .6rem;font-size:.9rem;white-space:nowrap}}
+.sv button.sv-bank.on{background:#fff4e4;color:#06301b}
+@media(max-width:640px){#app .sv-bar [data-phones]{padding:.3rem .5rem;font-size:.9rem}}
 </style></head><body><div id="app"></div><script>window.PHONES=1</script>
 <script>
 {
@@ -1918,17 +1920,20 @@ const reseat=g=>{if(!g.turns){g.rounds=Math.max(1,Math.min(g.rounds,turnsFor(fal
  const was=g.seats.map(seatK7),roller=was[g.seat],kept=g.seats.map(s=>now.find(q=>seatK7(q)===seatK7(s))).filter(Boolean),all=kept.concat(now.filter(s=>!was.includes(seatK7(s)))),carry=(a,v)=>all.map(s=>{const i=was.indexOf(seatK7(s));return i<0?v:a[i]});
  g.ps=carry(g.ps,Math.min(...g.ps));g.turns=carry(g.turns,Math.min(...g.turns));g.last=carry(g.last,null);const next=was.slice(g.seat).concat(was.slice(0,g.seat)).find(k=>all.some(s=>seatK7(s)===k));g.seats=all;
  g.seat=Math.max(0,all.findIndex(s=>seatK7(s)===next));if(next!==roller&&g.ph==='roll'){g.seat=(g.seat+all.length-1)%all.length;g.msg='';passDice(g)}g.turn=g.seats[g.seat].t;teamScores(g)};
-let boomWord='',justBanked=-1,shakeIt=false,hold=0;
+let boomWord='',justBanked=-1,shakeIt=false,hold=0,early=false;
 // When the turn passes, the next player hears their buzzer, and an extra tap on Roll is ignored for a moment.
 const handOver=(g,v)=>{const i=g.seat;g.turns[i]++;g.last[i]=v;passDice(g);hold=FAST?0:Date.now()+700;const s=g.seat;if(g.ph==='roll'&&!S.quietTurns)setTimeout(()=>{const p=S.g===g&&g.seat===s&&S.screen==='game'&&seatP(g.seats[s]);if(p)buzzer(p.b,.45)},750)};
 A.svrounds=k=>{S.sevenShort=!!+k};
-A.svroll=()=>{const g=S.g;if(g.ph!=='roll'||Date.now()<hold){hist.pop();return}const h=hist.pop(),d=g.next;busy=true;
- throwAnim(d,seatC(g.seats[g.seat]),g.spot=(g.spot||1)*16807%2147483647,()=>{busy=false;hurry=null;hist.push(h);landed(g,d);save();draw()})};
+A.svroll=()=>{const g=S.g;if(g.ph!=='roll'||Date.now()<hold){hist.pop();return}const h=hist.pop(),d=g.next;busy=true;early=false;
+ throwAnim(d,seatC(g.seats[g.seat]),g.spot=(g.spot||1)*16807%2147483647,()=>{busy=false;hurry=null;hist.push(h);landed(g,d);const go=early&&g.pot>0;early=false;if(go)hold=Date.now()+900;save();draw();if(go)setTimeout(()=>{if(S.g===g&&S.screen==='game'&&!busy&&g.pot)act('svbank',g.seat)},700)})};
+// BANK also works while the dice are still tumbling: it banks as soon as they stop, unless they show a 7.
+// Before, that tap was lost, and the next tap could throw away points the player thought were safe.
+app.addEventListener('click',e=>{const b=e.target.closest('.sv-bank');if(b&&roll7&&!early){early=true;b.classList.add('on');b.textContent='Banking...'}});
 const landed=(g,[a,b])=>{const s=a+b,n=seatN(g.seats[g.seat]);g.d=[a,b];g.by=seatK7(g.seats[g.seat]);g.next=throwDice();
- if(s===7){boomWord='Seven!';shakeIt=true;g.msg=n+' rolled a 7'+(g.pot?' and lost '+g.pot+'.':'.');beep(233,175,117);return handOver(g,0)}
+ if(s===7){boomWord='Seven!';shakeIt=true;g.msg=n+' rolled a 7'+(g.pot?' and lost '+g.pot+'.':'.');beep(233,175,117);g.lost=g.pot;return handOver(g,0)}
  g.pot+=s;if(a===b){g.pot*=2;boomWord='Double!';g.msg='Double '+a+'s! The pot doubles.';fan()}else{boomWord='+'+s;g.msg=n+' rolled '+s+'.';tap()}};
 // The value is a seat number, so a linked phone can only bank for its own player: act('svbank', seat).
-A.svbank=i=>{const g=S.g;if(g.ph!=='roll'||!g.pot||+i!==g.seat){hist.pop();return}const v=g.pot;g.ps[g.seat]+=v;teamScores(g);justBanked=g.seat;g.msg=seatN(g.seats[g.seat])+' banked '+v+'.';good();handOver(g,v)};
+A.svbank=i=>{const g=S.g;if(g.ph!=='roll'||!g.pot||+i!==g.seat){hist.pop();return}const v=g.pot;g.ps[g.seat]+=v;teamScores(g);justBanked=g.seat;g.msg=seatN(g.seats[g.seat])+' banked '+v+' and now has '+g.ps[g.seat]+'.';good();handOver(g,v)};
 A.svnext=()=>{const g=S.g;if(g.ph!=='end')return;teamScores(g);finish()};
 
 /* the screen */
@@ -1936,12 +1941,12 @@ const flatDie=(v,x,y,s,c)=>{const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0
 V.seven=g=>{reseat(g);const r=g.seats[g.seat],rc=seatC(r),rn=esc(seatN(r)),teams=!S.solo&&g.seats[0].id,best=Math.max(...g.ps),end=g.ph==='end',k=g.seats.length,dc=seatC(g.seats.find(s=>seatK7(s)===g.by)||r),win=g.seats.filter((_,i)=>g.ps[i]===best);
  const say=busy?rn+' is rolling...':end?'That was the last turn.':g.pot?`Roll again, or bank ${g.pot}?`:rn+', roll the dice!',[x,y]=TRAY.sign;
  queueMicrotask(settleSeven);
- return`${popup(g)}<div class="bar sv-bar"><h2>${crown}<span>Beat the Seven</span></h2>${teams?chips():''}<span class="pill">Turn <b>${Math.min(g.rounds,g.turns[g.seat]+(end?0:1))}</b> of ${g.rounds}</span>${btn('home','Menu')}</div>
+ return`${popup(g)}<div class="bar sv-bar"><h2>${crown}<span>Beat the Seven</span></h2>${teams?chips():''}<span class="pill">Turn <b>${Math.min(g.rounds,g.turns[g.seat]+(end?0:1))}</b> of ${g.rounds}</span>${window.PHONES?'<button data-phones>Phones</button>':''}${btn('home','Menu')}</div>
  <main class="bd sv" style="--c:${rc}">${rail()}
- <div class="sv-stage"><div class="sv-tray" ${g.ph==='roll'&&!busy?'data-a="svroll"':''}><i class="sv-art"></i><svg viewBox="0 0 ${TRAY.w} ${TRAY.h}" role="img" aria-label="Pot ${g.pot}"><text x="${x}" y="${y-38}" font-size="42" fill="#ffd95a">Pot</text><text x="${x}" y="${y+72}" font-size="126" fill="#fffaf0" class="num">${g.pot}</text>${gl?'':flatDie(g.d[0],310,520,100,dc)+flatDie(g.d[1],690,520,100,dc)}<g class="over"></g></svg></div></div>
+ <div class="sv-stage"><div class="sv-tray" ${g.ph==='roll'&&!busy?'data-a="svroll"':''}><i class="sv-art"></i><svg viewBox="0 0 ${TRAY.w} ${TRAY.h}" role="img" aria-label="Pot ${g.pot}"><text x="${x}" y="${y-38}" font-size="42" fill="#ffd95a">${end?g.last[g.seat]?'Banked':'Lost to a 7':'Pot'}</text><text x="${x}" y="${y+72}" font-size="126" fill="#fffaf0" class="num">${end?g.last[g.seat]||g.lost||0:g.pot}</text>${gl?'':flatDie(g.d[0],310,520,100,dc)+flatDie(g.d[1],690,520,100,dc)}<g class="over"></g></svg></div></div>
  <div class="side"><div class="turn">${end?`<b>Game over</b><span>${win.length>1?'It is a tie!':esc(seatN(win[0]))+' has the most points'}</span>`:`<small>Roller</small><div class="mine">${tok(seatK(r),rc)}</div><b>${rn}</b>`}</div>
  <p class="msg" role="status">${busy?'':esc(g.msg||'')} ${say}</p>
- <div class="do">${end?btn('svnext','Final scores','','go huge','data-f'):btn('svroll','Roll','','go huge',busy?'disabled':'data-f')+btn('svbank','BANK',g.seat,'huge sv-bank',busy||!g.pot?'disabled':'')}</div></div>
+ <div class="do">${end?btn('svnext','Final scores','','go huge','data-f'):btn('svroll','Roll','','go huge',busy?'disabled':'data-f')+btn('svbank','BANK',g.seat,'huge sv-bank',!g.pot&&!(busy&&!FAST)?'disabled':'')}</div></div>
  <div class="sv-seats ${k>8?'many':k>4?'some':''}" style="--k:${k};--h:${k>4?3:k===3?3:2}">${g.seats.map((s,i)=>`<div class="sv-seat ${i===g.seat&&!end?'up':''} ${i===justBanked?'new':''}" style="--c:${seatC(s)};--tc:${teams?hue(s.t):'transparent'};--l:${Math.max(4,seatN(s).length)};--d:${String(g.ps[i]).length+(best&&g.ps[i]===best?1.8:0)}">${tok(seatK(s),seatC(s))}<span class="nm">${esc(seatN(s))}</span><span class="pt">${best&&g.ps[i]===best?crown:''}${g.ps[i]}</span></div>`).join('')}</div></main>`};
 
 /* the dice */
@@ -4367,8 +4372,8 @@ async function room(code,role,onMessage,onState){
 const TURN={board:['draw','none','pawn'],wheel:['spin','vowel','let','solve','solvep','passw','back'],trivia:['open','ans','pass','next'],answers:['guess'],act:['ready']};
 const RENT=['roll','again','next','buy','auction','sold','step','card','settle','broke','bail','usefree','manage','build','sell','mort','lift','trade','twith','tcash','tgive','tget','tfree','tdone'];
 // Words on the big round button of a player's phone.
-const BIG={draw:'Draw',none:'Next',roll:'Roll',again:'Roll again',next:'Next',svroll:'Roll',svbank:'Bank',spin:'Spin',buy:'Buy',card:'OK',settle:'Pay',ready:'Start'};
-const ANYTIME=['bid']; // several people press these at once, so another press does not cancel them
+const BIG={draw:'Draw',none:'Next',roll:'Roll',again:'Roll again',next:'Next',svroll:'Roll',spin:'Spin',buy:'Buy',card:'OK',settle:'Pay',ready:'Start'};
+const ANYTIME=['svbank','bid']; // these can cross with a change on the TV, so a changed screen does not cancel them
 const stored=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const numbers=new Map(),number=k=>{if(!numbers.has(k))numbers.set(k,numbers.size+1);return numbers.get(k)};
 const seen=e=>e.getClientRects().length>0;
