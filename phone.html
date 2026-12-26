@@ -41,6 +41,12 @@ body.won{background:var(--c)}body.won #say,body.won .top b{color:#1b0f38}
 .hq{font-size:26px;margin-top:14px}.hl button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}.hl b{font:400 26px/1 "Lilita One",sans-serif;color:var(--gold);flex:none}.hl small{display:block;font-weight:500;font-size:14px;color:var(--dim)}.hl button:disabled{opacity:.75;cursor:default}.hl .done{background:#1d6b48;opacity:1}.acts .strike{background:#d8392b;font-size:24px;min-height:70px}.wide.gold2{background:var(--gold);color:#1b0f38}
 .type{display:flex;gap:8px}.txt{font:700 19px Figtree,sans-serif;letter-spacing:0;text-align:left;text-transform:none;margin:0;flex:1}.type button{min-height:54px}.acts .back{background:#0f0842;font-size:17px}.tmsg{margin:10px 0;min-height:24px;font-weight:700}.wide{width:100%;margin-bottom:6px;background:#0f0842}
 .net{border-radius:12px;background:#0f0842;color:var(--ink);padding:10px 14px;margin-bottom:12px}
+/* the artist in Draw and guess */
+body.drawing{overscroll-behavior:none}#skpad{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 4px var(--gold);aspect-ratio:4/3;margin:10px 4px 14px;flex:none}#skpad[hidden]{display:none}#skpad.off{box-shadow:0 0 0 4px #7a6fc8}#skpad canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#sktime{font:400 30px/1 "Lilita One",sans-serif;color:var(--gold)}#sktime[hidden]{display:none}.skcols{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}.skcols button{background:var(--c);border:2px solid var(--ink);padding:0}.skcols .er{background:linear-gradient(135deg,#fff 46%,#e8261c 46% 54%,#fff 54%)}.skcols .on,.skrow .on{box-shadow:0 0 0 3px #17105c,0 0 0 6px var(--gold)}
+.skrow{display:grid;grid-template-columns:repeat(3,1fr) 1.5fr 1.5fr;gap:8px;margin-bottom:12px}.skrow button{background:#4a35c4;padding:0}.skrow i{display:block;margin:auto;border-radius:50%;background:var(--ink)}
+.skw{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-size:22px}.skw small{flex:none;font-size:15px}.ph-words .acts button{min-height:72px}.sktopics{grid-template-columns:1fr 1fr}.sktopics button{min-height:62px;line-height:1.15}#sknames[hidden]{display:none}#sknames p{font-weight:700;margin-bottom:6px}#sknames div{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:14px}#sknames button{background:var(--c);color:#1b0f38;padding:4px 8px;line-height:1.1;overflow-wrap:anywhere}#sknames.many button{min-height:44px}@media(max-height:720px){#sknames.many div{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}#sknames.many button{min-height:40px;font-size:14px;padding:2px}#sknames.many~#sktools .skcols{gap:6px}#sknames.many~#sktools button{min-height:40px}}.plain{width:100%;background:#0f0842}
+@media(orientation:landscape) and (max-height:520px){body.drawing #v:has(#skpad:not([hidden])){max-width:none;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:16px}.drawing #net{grid-column:2;margin:0 0 6px;padding:4px 10px}.drawing .sktop{grid-column:2}.drawing #skpad{grid-column:1;grid-row:1/5;margin:4px;height:calc(100vh - 24px);height:calc(100dvh - 24px);width:auto}.drawing #sknames,.drawing #sktools{grid-column:2}.drawing #sknames{margin-top:6px}.drawing #sknames p{margin:0 0 3px;font-size:15px;line-height:1.2}.drawing #sknames div{gap:6px;margin-bottom:10px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.drawing #sknames button{min-height:44px;font-size:15px}.drawing #sknames.many div{grid-template-columns:repeat(4,minmax(0,1fr))}.drawing #sknames.many button{min-height:38px;font-size:13px}.drawing #sktools button{min-height:44px}.skcols,.skrow{gap:5px;margin-bottom:7px}.drawing #sktools .skcols button{min-height:36px}.drawing .sktopics{grid-template-columns:1fr 1fr 1fr}}
 @media(orientation:landscape) and (max-height:520px){.play+.dim{display:none}.play{flex-direction:row;gap:44px;padding:0}#say{flex:1;justify-content:center}#buzz{width:min(66vh,44vw);margin:22px}}
 @media(prefers-reduced-motion:reduce){#buzz.live{animation:none;box-shadow:0 0 0 12px #fff,0 0 0 20px #ffd23f,0 0 0 24px #7a4a06}}
 </style></head><body><div id="v"></div>
@@ -168,6 +174,76 @@ const soloPlay=()=>{document.body.className='';color(COLORS[hue][1]);
  V.replaceChildren(el('div',{className:'top'},el('b',{textContent:BUZZ[snd][0]}),el('button',{textContent:'Change',onclick:soloPick})),
   el('div',{className:'play'},el('p',{id:'say',textContent:'Press to ring in'}),bigButton(()=>{play(snd);shake(60)})),el('p',{className:'dim',style:'text-align:center',textContent:'No sound? Turn the volume up.'}))};
 
+// The drawing itself, the same on the phone and on the TV. A drawing is a list of small steps:
+// [0,color,width,x,y,...] starts a line, [1,x,y,...] carries it on, [2] takes the last thing back, [3] wipes it clean.
+const INK_W=1200,INK_H=900,INK_C=['#1b0f38','#e8261c','#ff8a1f','#ffd21f','#2fa84f','#2f7de0','#8a45d8','#ff7fc0','#8b5a2b','#ffffff'],INK_N=['Black','Red','Orange','Yellow','Green','Blue','Purple','Pink','Brown','Eraser'],INK_S=[9,20,46];
+const inkOk=s=>{if(!Array.isArray(s)||s.length>900||!s.every(v=>Number.isInteger(v)&&v>=-50&&v<=1300))return false;const o=s[0];
+ return o===0?s.length>=5&&s.length%2===1&&!!INK_C[s[1]]&&!!INK_S[s[2]]:o===1?s.length>=3&&s.length%2===1:(o===2||o===3)&&s.length===1};
+const inkSheet=()=>{const canvas=document.createElement('canvas');canvas.width=INK_W;canvas.height=INK_H;const x=canvas.getContext('2d');let items=[],wait=[],raf=0;x.lineCap=x.lineJoin='round';
+ const blank=()=>{x.fillStyle='#fff';x.fillRect(0,0,INK_W,INK_H)};
+ // Draws a line from its point number i on, curving through the middles so it looks smooth.
+ const line=(l,i)=>{const p=l.p,n=p.length/2;x.strokeStyle=x.fillStyle=INK_C[l.c];x.lineWidth=INK_S[l.w];
+  if(!i){x.beginPath();x.arc(p[0],p[1],INK_S[l.w]/2,0,7);x.fill();i=1}if(i>=n)return;const X=k=>p[2*k],Y=k=>p[2*k+1],mx=k=>(X(k-1)+X(k))/2,my=k=>(Y(k-1)+Y(k))/2;
+  x.beginPath();if(i===1)x.moveTo(X(0),Y(0));else x.moveTo(mx(i-1),my(i-1));for(let k=i;k<n;k++)k===1?x.lineTo(mx(1),my(1)):x.quadraticCurveTo(X(k-1),Y(k-1),mx(k),my(k));x.lineTo(X(n-1),Y(n-1));x.stroke()};
+ const all=()=>{blank();items.slice(items.map(l=>!l.p).lastIndexOf(true)+1).forEach(l=>line(l,0))};
+ const add=s=>{if(s[0]===0){const l={c:s[1],w:s[2],p:s.slice(3)};items.push(l);line(l,0)}else if(s[0]===1){const l=items[items.length-1];if(!l||!l.p)return;const i=l.p.length/2;l.p.push(...s.slice(1));line(l,i)}
+  else if(s[0]===2){items.pop();all()}else if(items.length&&items[items.length-1].p){items.push({});blank()}};
+ // Steps arrive in bursts, so the TV lets the points out evenly.
+ const flow=()=>{raf=0;let k=Math.max(2,Math.ceil(wait.reduce((a,s)=>a+s.length/2,0)/7));while(k>0&&wait.length){const s=wait[0],h=s[0]?1:3,n=(s.length-h)/2;if(n<=k){add(s);wait.shift();k-=Math.max(1,n)}else{add(s.slice(0,h+2*k));wait[0]=[1,...s.slice(h+2*k)];k=0}}if(wait.length)raf=requestAnimationFrame(flow)};
+ blank();
+ return{canvas,add,get empty(){return!items.length&&!wait.length},later(s){wait.push(s);if(document.hidden){wait.forEach(add);wait=[]}else if(!raf)raf=requestAnimationFrame(flow)},reset(list=[]){items=[];wait=[];blank();list.forEach(add)}}};
+// Turns touches on a sheet into steps. can() says if drawing is allowed, pen() gives [color, width], out(step) gets each step.
+const inkPen=(sheet,can,pen,out)=>{const c=sheet.canvas;let id=null,last=null,buf=[],start=false,timer=0;
+ const flush=()=>{clearTimeout(timer);timer=0;if(!buf.length)return;out(start?[0,...pen.now,...buf]:[1,...buf]);start=false;buf=[]};
+ const put=e=>{const r=c.getBoundingClientRect(),lim=(v,m)=>Math.max(0,Math.min(m,Math.round(v))),p=[lim((e.clientX-r.left)/r.width*INK_W,INK_W),lim((e.clientY-r.top)/r.height*INK_H,INK_H)];
+  if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<5)return;const first=!last;last=p;sheet.add(first?[0,...pen.now,...p]:[1,...p]);buf.push(...p);if(buf.length>300)flush();else if(!timer)timer=setTimeout(flush,90)};
+ const end=e=>{if(e.pointerId!==id)return;id=null;last=null;flush()};
+ c.style.touchAction='none';
+ c.addEventListener('pointerdown',e=>{if(id!==null||!can())return;e.preventDefault();id=e.pointerId;last=null;pen.now=pen();start=true;try{c.setPointerCapture(id)}catch(x){}put(e)});
+ c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!can())return end(e);const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(put)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>c.addEventListener(t,end));c.addEventListener('contextmenu',e=>e.preventDefault());
+ return{flush,get down(){return id!==null}}};
+// The artist's phone in Draw and guess: pick a topic and a word, draw, and tap whoever guessed it. The TV needs every step in order,
+// so each has a number, and steps the TV has not confirmed are sent again.
+const sk={k:'',d:'',log:[],got:0,mark:0,pen:[0,1],sheet:null,hand:null,sig:''};
+const skNow=()=>pad&&pad.sk&&tab==='draw'?pad.sk:null;
+const skEarly=s=>s.ph==='pick'||s.ph==='words';
+const skCan=()=>{const s=skNow();return!!s&&s.ph==='draw'&&!!s.end&&!s.here};
+const skKeep=()=>mem.set('ink',{k:sk.k,d:sk.d,log:sk.log});
+// Sends the steps from number n on, in pieces small enough for the relays.
+const skSend=n=>{if(!bus||!sk.k)return;const c=[];let size=0,i=n;for(;i<sk.log.length&&size<9000;i++){c.push(sk.log[i]);size+=sk.log[i].length*4+4}bus.send({t:'ink',cid,pid,k:sk.k,d:sk.d,n,c});return i};
+const skStep=s=>{sk.log.push(s);skSend(sk.log.length-1);if(s[0]!==1)skKeep()};
+const skHeard=m=>{if(m.k!==sk.k||m.d!==sk.d||!Number.isInteger(m.n))return;
+ // The TV has steps this phone forgot, after a reload: send the whole drawing again as a new one.
+ if(m.n>sk.log.length){sk.d=rnd(8);sk.got=0;skKeep();skSend(0);return}
+ sk.got=m.n;if(m.gap)skSend(m.n)};
+const skOpen=k=>{if(sk.k===k)return;const old=mem.get('ink',null);sk.k=k;sk.got=0;sk.mark=0;
+ if(old&&old.k===k&&Array.isArray(old.log)&&old.log.every(inkOk)){sk.d=old.d;sk.log=old.log}else{sk.d=rnd(8);sk.log=[]}
+ if(!sk.sheet){sk.sheet=inkSheet();sk.hand=inkPen(sk.sheet,skCan,()=>sk.pen,skStep)}sk.sheet.reset(sk.log)};
+addEventListener('pagehide',()=>{if(sk.k){sk.hand&&sk.hand.flush();skKeep()}});
+// Every second and a half: if nothing new was confirmed since last time, send again from there. An empty message asks where the TV is.
+setInterval(()=>{const s=skNow();if(!s||s.k!==sk.k||s.here||skEarly(s))return;if(sk.got<sk.log.length&&sk.got<=sk.mark)skSend(sk.got);else if(bus)bus.send({t:'ink',cid,pid,k:sk.k,d:sk.d,n:sk.log.length,c:[]});sk.mark=sk.got},1500);
+const skDo=(a,v)=>{const s=skNow();if(!s||!bus)return;if(sk.hand)sk.hand.flush();shake(40);const m={t:'sk',cid,pid,uid:rnd(8),k:s.k,ph:s.ph,a,v};bus.send(m);setTimeout(()=>bus&&bus.send(m),350)};
+const skTime=()=>{const s=skNow(),e=document.getElementById('sktime');if(!s||!e)return;const t=Math.max(0,Math.ceil((s.end?s.end-Date.now()-offset:s.ms)/1000));const w=(t/60|0)+':'+String(t%60).padStart(2,'0');if(e.textContent!==w)e.textContent=w};
+setInterval(skTime,250);
+function sketchView(net){const s=pad.sk;skOpen(s.k);const sig=JSON.stringify([s,net,pad.boss,sk.pen]);if(view==='draw'&&sk.sig===sig)return;
+ const fresh=view!=='draw';view='draw';sk.sig=sig;document.body.className='drawing';const p=me();if(p)color(p.c);
+ if(fresh){V.replaceChildren(el('p',{id:'net',className:'net',role:'status'}),el('div',{className:'top sktop'},el('b',{id:'skword'}),el('span',{id:'sktime'})),el('div',{id:'skpad'}),el('div',{id:'sknames'}),el('div',{id:'sktools'}))}
+ const $=i=>document.getElementById(i),B=(l,f,c='',o={})=>el('button',{className:c,...o,onclick:f},l);
+ $('net').textContent=net;$('net').hidden=!net;$('sktime').hidden=skEarly(s)||s.ph==='done';skTime();
+ $('skword').textContent=s.ph==='pick'?'You are the artist':s.ph==='words'?s.top:s.w;
+ const canvas=!skEarly(s)&&!s.here;$('skpad').hidden=!canvas;if(canvas&&!$('skpad').firstChild)$('skpad').append(sk.sheet.canvas);$('skpad').className=skCan()?'':'off';
+ const boss=pad.boss?B('Game controls',()=>{tab='run';view='';render()},'plain'):'',T=$('sktools');
+ // Everyone who might have guessed it, right under the drawing.
+ const names=s.ph==='draw'&&s.end?s.s:[],N=$('sknames'),nk=JSON.stringify(names);if(N._k!==nk){N._k=nk;N.replaceChildren(...(names.length?[el('p',{textContent:'Tap who guessed it'}),el('div',{},...names.map(([v,n,c])=>B(n,()=>skDo('skwho',v),'',{c})))]:[]))}N.hidden=!names.length;N.className=names.length>6?'many':'';
+ const act=(...k)=>el('div',{className:'acts'},...k);
+ const kids=s.ph==='pick'?[el('p',{className:'tmsg',textContent:'Pick a topic to draw from.'}),el('div',{className:'acts sktopics'},...s.tp.map((t,i)=>B(t,()=>skDo('sktopic',i),'tint',{c:COLORS[i%12][1]}))),boss]
+  :s.ph==='words'?[el('p',{className:'tmsg',textContent:'Pick a word to draw. Keep it secret! Harder words are worth more.'}),act(...s.ws.map(([w,v],i)=>B(el('span',{className:'skw'},w,el('small',{textContent:v+(v>1?' points':' point')})),()=>skDo('skpick',i),'tint',{c:['#55d088','#ffd23f','#ff6a55'][v-1]}))),B('Another topic',()=>skDo('sktopics'),'wide'),boss]
+  :s.ph==='done'?[el('p',{className:'tmsg',textContent:s.msg}),act(B(s.last?'Final scores':'Next artist',()=>skDo('sknext'),'gold')),s.oops?B('Oops, wrong person',()=>skDo('skoops'),'wide'):'',boss]
+  :!s.end?[el('p',{className:'tmsg',textContent:'The clock is stopped.'}),act(B('Carry on',()=>skDo('skgo'),'gold')),boss]
+  :[s.here?el('p',{className:'tmsg',textContent:'Draw on the big screen.'}):el('div',{className:'skcols',role:'group','aria-label':'Colors'},...INK_C.map((c,i)=>B('',()=>{sk.pen=[i,i===9?2:sk.pen[0]===9?1:sk.pen[1]];render()},(i===9?'er ':'')+(sk.pen[0]===i?'on':''),{c,'aria-label':INK_N[i]}))),
+   s.here?'':el('div',{className:'skrow'},...INK_S.map((w,i)=>B(el('i',{style:`width:${[7,14,24][i]}px;height:${[7,14,24][i]}px`}),()=>{sk.pen=[sk.pen[0],i];render()},sk.pen[1]===i?'on':'',{'aria-label':['Thin','Medium','Thick'][i]})),B('Undo',()=>{sk.hand.flush();if(!sk.sheet.empty){sk.sheet.add([2]);skStep([2])}}),B('Clear',()=>{sk.hand.flush();sk.sheet.add([3]);skStep([3])})),boss];
+ T.className='ph-'+s.ph;T.replaceChildren(...kids.filter(Boolean))}
 /* linked: this phone rings in on the main game */
 let bus,code='',pid=0,game=null,lastHeard=0,offset=0,best=1e9,sentFor='',view='',beat,pad=null,tab='play',typing={};
 const cid=mem.get('cid','')||rnd(12);mem.set('cid',cid);
@@ -182,8 +258,9 @@ async function join(c){if(bus)quit();code=c;const saved=mem.get('who',{});pid=sa
  const b=await room(c,'phone',hear,()=>{if(bus===b&&b.up)hi(1);render()});if(code!==c)return b.close();bus=b;lastHeard=0;clearInterval(beat);beat=setInterval(()=>{hi();render()},8000);[600,1800,3500].forEach(t=>setTimeout(()=>{if(bus===b&&!game)hi(1)},t));render()}
 function hear(m){if(m.t==='state'&&Array.isArray(m.pl)){lastHeard=Date.now();const was=game;game={pl:m.pl.slice(0,20),on:m.on||[],ctl:!!m.ctl,rid:m.rid||'',can:m.can||[],won:m.won};if(pid&&!me())pid=0;
    if(game.won===pid&&pid&&!(was&&was.won===pid))shake([120,60,220]);render()}
- if(m.t==='pad'&&m.cid===cid&&Array.isArray(m.mine)){lastHeard=Date.now();const had=pad&&pad.mine.length,was=pad&&pad.boss,hosting=pad&&pad.host;pad={seq:m.seq,msg:String(m.msg||''),mine:m.mine,boss:!!m.boss,all:m.all||[],host:m.host||null,may:!!m.may,note:String(m.note||'')};if(![...pad.mine,...pad.all].some(b=>b.g))topic='';
-   if(pad.boss&&!was)tab='run';if(!pad.boss&&tab==='run')tab='play';if(pad.host&&!hosting)tab='host';if(!pad.host&&tab==='host')tab=pad.boss?'run':'play';if(pid&&!had&&pad.mine.length)shake([70,50,70]);render()}
+ if(m.t==='pad'&&m.cid===cid&&Array.isArray(m.mine)){lastHeard=Date.now();const had=pad&&pad.mine.length,was=pad&&pad.boss,hosting=pad&&pad.host,drew=pad&&pad.sk;pad={seq:m.seq,msg:String(m.msg||''),mine:m.mine,boss:!!m.boss,all:m.all||[],host:m.host||null,may:!!m.may,sk:m.sk&&Array.isArray(m.sk.ws)&&Array.isArray(m.sk.s)?m.sk:null,note:String(m.note||'')};if(![...pad.mine,...pad.all].some(b=>b.g))topic='';
+   if(pad.boss&&!was)tab='run';if(!pad.boss&&tab==='run')tab='play';if(pad.host&&!hosting)tab='host';if(!pad.host&&tab==='host')tab=pad.boss?'run':'play';if(pad.sk&&(!drew||drew.k!==pad.sk.k)){tab='draw';shake([70,50,70])}if(!pad.sk&&tab==='draw')tab=pad.boss?'run':'play';if(pid&&!had&&pad.mine.length)shake([70,50,70]);render()}
+ if(m.t==='inkok'&&m.cid===cid){lastHeard=Date.now();skHeard(m)}
  // Work out how far this phone's clock is from the game's, trusting the fastest round trip.
  if(m.t==='time'&&m.cid===cid){lastHeard=Date.now();const trip=lastHeard-m.sent;if(trip>=0&&trip<=best+30){best=trip;offset=m.now+trip/2-lastHeard}}}
 const send=(b,boss,text)=>{if(!pad||!bus)return;shake(40);const m={t:'press',cid,pid,uid:rnd(8),id:b.id,seq:pad.seq,boss:boss?1:0,text};bus.send(m);setTimeout(()=>bus&&bus.send(m),350)};
@@ -212,14 +289,15 @@ function render(){if(!code||!V)return;const alive=bus&&bus.up&&Date.now()-lastHe
  if(!p){document.body.className='';color('#ff5f4c');const k='who'+JSON.stringify([game.pl,game.on,game.ctl,net,pad&&[pad.may,!!pad.host]]);if(view===k)return;view=k;const L=el('div',{className:'list'});
   game.pl.forEach(x=>L.append(el('button',{c:x.c,onclick:()=>choose(x.id)},String(x.n||'Player'),game.on.includes(x.id)?el('small',{textContent:'Phone linked'}):'')));
   V.replaceChildren(net?el('p',{className:'net',textContent:net}):'',el('h1',{textContent:'Who are you?'}),game.pl.length?L:el('p',{style:'margin:12px 0',textContent:'No players yet. Add them on the Players screen of the game.'}),runButton());return}
+ if(tab==='draw'&&pad&&pad.sk){sketchView(net);return}
  if(view!=='play'){view='play';V.replaceChildren(el('p',{id:'net',className:'net',role:'status'}),el('div',{className:'top'},el('b',{id:'me'}),el('button',{textContent:'Not you?',onclick(){choose(0)}})),el('div',{className:'play'},el('p',{id:'say',role:'status'}),bigButton(bigPress)),el('div',{id:'acts',className:'acts'}),el('div',{id:'run'}))}
  const $=i=>document.getElementById(i),live=!!game.rid&&game.can.includes(pid),w=game.won&&game.pl.find(x=>x.id===game.won),sent=live&&sentFor===game.rid,mine=w&&w.id===pid;
- const act=main(),rest=pad?pad.mine.filter(b=>b!==act):[];fill($('acts'),live?[]:rest,false);const rk=[game.ctl,pad&&[pad.boss,pad.may,!!pad.host]].join();if($('run')._k!==rk){$('run')._k=rk;$('run').replaceChildren(runButton())}
+ const act=main(),rest=pad?pad.mine.filter(b=>b!==act):[];fill($('acts'),live?[]:rest,false);const rk=[game.ctl,pad&&[pad.boss,pad.may,!!pad.host,!!pad.sk]].join();if($('run')._k!==rk){$('run')._k=rk;$('run').replaceChildren(runButton())}
  $('buzz').hidden=!act&&!live&&rest.length>1;$('buzz').textContent=act?act.big:'BUZZ';$('buzz').style.fontSize=act&&act.big.length>5?'min(11vw,7vh,54px)':'';
  color(p.c);$('me').textContent=p.n;$('net').textContent=net;$('net').hidden=!net;document.body.className=mine?'won':'';
  const say=mine?(pad&&/^Say/.test(pad.note)?'You were first! '+pad.note:'You rang in first!'):live?(sent?'Ringing in...':'Ring in now!'):act||rest.length?topicWords(rest)||(pad.msg&&pad.msg.length<70?pad.msg:'Your turn!'):pad&&pad.note?pad.note:game.rid?'Your side already had a turn':w?w.n+' rang in first':'Get ready';if($('say').textContent!==say)$('say').textContent=say;
  $('buzz').className=($('buzz').classList.contains('down')?'down ':'')+((live&&!sent)||act?'live':mine?'':'off')}
-function runButton(){const h=pad&&pad.host?el('button',{className:'wide',textContent:'Go to the host view',onclick(){tab='host';view='';render()}}):pad&&pad.may?el('button',{className:'wide gold2',textContent:'Be the host of Top answers',onclick:()=>hostIt(1)}):'',f=document.createDocumentFragment();f.append(h,controlButton());return f}
+function runButton(){const h=pad&&pad.host?el('button',{className:'wide',textContent:'Go to the host view',onclick(){tab='host';view='';render()}}):pad&&pad.may?el('button',{className:'wide gold2',textContent:'Be the host of Top answers',onclick:()=>hostIt(1)}):'',f=document.createDocumentFragment();if(pad&&pad.sk)f.append(el('button',{className:'wide gold2',textContent:'Back to my drawing',onclick(){tab='draw';view='';render()}}));f.append(h,controlButton());return f}
 // The host's private view of Top answers: tap what was guessed to turn it over on the TV.
 function hostView(net){const h=pad.host,k='host'+JSON.stringify([h,net,pad.boss]);if(view===k)return;view=k;document.body.className='';color('#ffc62e');const live=/play|steal/.test(h.ph),find=a=>h.btns.filter(b=>b.a===a);
  const say=h.stage!=='game'?'The question and answers show here when the game starts.':h.ph==='face'?'Read the question out loud. Who buzzes in first?':h.ph==='play'?h.turn+' guesses'+(h.up?': '+h.up:'')+'. Strikes: '+h.x+' of 3':h.ph==='steal'?h.turn+' gets one guess to steal':'Round over';
@@ -232,8 +310,8 @@ function hostView(net){const h=pad.host,k='host'+JSON.stringify([h,net,pad.boss]
   el('div',{className:'acts nav'},...find('undo').map(x=>b(x,'')),h.ph==='over'?'':el('button',{textContent:'Stop hosting',onclick:()=>hostIt(0)})))}
 function controlButton(){return pad&&pad.boss?el('button',{className:'wide',textContent:'Go to the game controls',onclick(){tab='run';view='';render()}}):!game.ctl?el('button',{className:'wide',textContent:'Run the game from this phone',onclick:()=>control(1)}):''}
 // The phone in control: every button now on the TV, the main ones first.
-function runView(net,p){const all=pad.all,$=i=>document.getElementById(i);if(view!=='run'){view='run';document.body.className='';V.replaceChildren(el('p',{id:'net',className:'net'}),el('div',{className:'top'},el('b',{textContent:'Game controls'}),el('button',{id:'tobuzz',onclick(){tab='play';view='';render()}})),el('p',{id:'tmsg',className:'tmsg'}),el('div',{id:'amain',className:'acts first'}),el('div',{id:'aall',className:'acts many'}),el('div',{id:'anav',className:'acts nav'}),el('div',{className:'acts nav'},el('button',{textContent:'Show or hide the join code',onclick:()=>bus.send({t:'show',cid,pid})}),el('button',{textContent:'Hand over control',onclick(){control(0);tab='play'}})))}
- $('net').textContent=net;$('net').hidden=!net;$('tobuzz').textContent=p?'My buzzer':'Pick my name';$('tmsg').textContent=topicWords(all)||pad.msg;
+function runView(net,p){const all=pad.all,$=i=>document.getElementById(i);if(view!=='run'){view='run';document.body.className='';V.replaceChildren(el('p',{id:'net',className:'net'}),el('div',{className:'top'},el('b',{textContent:'Game controls'}),el('button',{id:'tobuzz',onclick(){tab=pad&&pad.sk?'draw':'play';view='';render()}})),el('p',{id:'tmsg',className:'tmsg'}),el('div',{id:'amain',className:'acts first'}),el('div',{id:'aall',className:'acts many'}),el('div',{id:'anav',className:'acts nav'}),el('div',{className:'acts nav'},el('button',{textContent:'Show or hide the join code',onclick:()=>bus.send({t:'show',cid,pid})}),el('button',{textContent:'Hand over control',onclick(){control(0);tab='play'}})))}
+ $('net').textContent=net;$('net').hidden=!net;$('tobuzz').textContent=pad.sk?'My drawing':p?'My buzzer':'Pick my name';$('tmsg').textContent=topicWords(all)||pad.msg;
  const first=all.filter(b=>b.form||b.go&&!b.nav);fill($('amain'),first,true);fill($('aall'),all.filter(b=>!first.includes(b)&&!b.nav),true);fill($('anav'),all.filter(b=>b.nav),true)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(bus){bus.wake();hi(1)}}});
 addEventListener('hashchange',()=>{const c=cleanCode(location.hash);if(c.length===6&&c!==code)join(c)});

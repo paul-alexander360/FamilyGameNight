@@ -407,6 +407,20 @@ main.bd.sv{overflow-x:clip;grid-template-columns:auto minmax(0,1fr) 25rem;grid-t
 @media(max-width:640px){#app .sv-bar h2{font-size:1.2rem}#app .sv-bar .pill{padding:.25rem .6rem;font-size:.9rem;white-space:nowrap}}
 .sv button.sv-bank.on{background:#fff4e4;color:#06301b}
 @media(max-width:640px){#app .sv-bar [data-phones]{padding:.3rem .5rem;font-size:.9rem}}
+/* draw and guess */
+.gm .sk-pic{align-self:center;width:min(100%,calc((100vh - 9rem)*1.3333));aspect-ratio:4/3;padding:0;background:#fff}.sk-in{width:100%;height:100%;border-radius:.8rem;overflow:hidden}.sk-in canvas{display:block;width:100%;height:100%}.here .sk-in canvas{cursor:crosshair}
+.gm.sk .side{gap:.6rem}.gm.sk .side .msg{min-height:0}.gm .side .sk-c{padding:.3rem}.gm .side .sk-c .count{font-size:3.6rem}.sk .side .turn .tk{width:4.6rem;height:4.6rem}
+.sk-card .do,.gm .do button{max-width:100%}.gm .sk-card .face>*{max-width:100%}.sk-w{display:grid;gap:.7rem;width:min(100%,30rem)}.sk-w button{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:1.7rem;padding:.5rem 1.2rem;text-align:left}.sk-w b{font:400 2rem/1 "Lilita One",sans-serif}
+.sk-tp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;width:100%}.sk-tp button{font-size:1.4rem;padding:.6rem .5rem;font-weight:800}
+.sk-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;width:100%}.sk-n button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:48px;padding:.2rem .4rem;font-weight:800;font-size:1.15rem;line-height:1.1}.sk-n .tk{width:2rem;height:2rem;flex:none}.sk-n span{min-width:0;overflow-wrap:anywhere}.sk-n.many .tk{display:none}.sk-n.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}.sk-n.many button{min-height:44px;font-size:1rem;padding:.1rem .2rem}.here .side .msg{display:none}.gm .side .sk-c small{color:var(--ink)}
+.sk-t{display:grid;gap:.5rem;width:100%}.sk-t>div:first-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}.sk-t>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,.7fr)) minmax(0,1.5fr) minmax(0,1.1fr);gap:.35rem}
+.sk-t button{min-height:44px;padding:.1rem;border-radius:.6rem;font-size:1rem;line-height:1}.sk-t>div:first-child button{background:var(--c);border:.14rem solid #fff4e4}.sk-t .er{background:linear-gradient(135deg,#fff 46%,#e8261c 46% 54%,#fff 54%)!important}.sk-t button.on{box-shadow:0 0 0 .22rem #17105c,0 0 0 .42rem var(--gold)}.sk-t i{display:block;margin:auto;border-radius:50%;background:currentColor}
+@media(max-height:560px) and (min-width:641px){.intro .how:has(+.row [data-a=skn]){font-size:.98rem;margin:.15rem 0 .2rem}.gm .sk-pic{width:min(100%,calc((100vh - 7rem)*1.3333))}.gm.sk .side{gap:.35rem}.gm .side .sk-c{padding:.1rem}.gm .side .sk-c .count{font-size:2.1rem!important}.gm.sk .turn .tk{width:2.6rem;height:2.6rem}.sk-w{gap:.35rem}.sk-w button{font-size:1.25rem;padding:.2rem 1rem;min-height:44px}.sk-w b{font-size:1.5rem}.sk-card .face{gap:.3rem}
+.sk-tp{gap:.3rem;grid-template-columns:repeat(4,minmax(0,1fr))}.sk-tp button{font-size:.95rem;line-height:1.05;padding:.1rem .3rem;min-height:38px}.sk-n{gap:.25rem}.sk-n button{min-height:36px;font-size:.98rem;padding:.05rem .25rem}.sk-n.many{grid-template-columns:repeat(3,minmax(0,1fr))}.sk-n.many button{font-size:.85rem;min-height:34px}.gm .side .sk-c small{display:inline;margin-right:.6rem}.gm .side .sk-c .count{display:inline}.gm.sk .turn em{display:none}
+.sk-t{gap:.3rem}.sk-t>div:first-child{grid-template-columns:repeat(10,minmax(0,1fr));gap:.2rem}.sk-t button{min-height:34px}.here .side .msg{display:none}}
+@media(max-width:640px){.gm.sk .side,.gm.sk{gap:.4rem}.sk-n{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}.sk-n .tk{display:none}.sk-n button{min-height:40px;font-size:1rem}.gm.sk .side .turn em{display:none}.gm .side .sk-c small{display:inline;margin-right:.6rem}.here .sk-t{gap:.3rem}.here .sk-t>div:first-child{grid-template-columns:repeat(10,minmax(0,1fr));gap:.2rem}.gm .side .sk-c{padding:.1rem}.sk .do button{min-height:44px}.intro .how:has(+.row [data-a=skn]){font-size:1rem;margin:.3rem 0}.sk-tp button{font-size:1rem;min-height:44px;padding:.2rem}.gm .sk-pic{width:min(100%,60vh)}.gm .side .sk-c .count{font-size:2rem!important;display:inline}.sk-w button{font-size:1.3rem}}
+
+@media(max-width:640px){.gm .sk-card:has(.sk-tp){height:auto;max-height:none;min-height:0}.sk-card:has(.sk-tp) .face{height:auto;min-height:0}.gm.gm:has(.sk-tp){grid-template-rows:auto;align-content:start}}
 </style></head><body><div id="app"></div><script>window.PHONES=1</script>
 <script>
 {
@@ -2549,6 +2563,172 @@ addEventListener('resize',()=>{if($('.sv-tray'))settleSeven()});
 const boom7=(v,w)=>{const big=w[0]!=='+',red=w==='Seven!',s=red?.95:big?.85:.62;v.innerHTML=`<g transform="translate(500 ${red?655:665})"><g class="burst"><path d="${[...Array(28).keys()].map(i=>{const r=i%2?150:225,a=i*Math.PI/14;return(i?'L':'M')+(Math.cos(a)*r*1.25*s).toFixed(0)+' '+(Math.sin(a)*r*.72*s).toFixed(0)}).join('')}z" fill="${red?'#ff4a2e':'#ffd23f'}" stroke="${red?'#8a1206':'#ff5a1f'}" stroke-width="14" stroke-linejoin="round"/><text y="${40*s}" font-size="${(big?112:130)*s}" fill="#fff" stroke="${red?'#6d0d04':'#b3260b'}" stroke-width="22" paint-order="stroke" stroke-linejoin="round" transform="rotate(-6)">${w}</text></g></g>`;const e=v.querySelector('.burst');if(!e.animate)return v.textContent='';
  e.animate([{transform:'scale(.1)',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.16},{transform:'scale(1)',opacity:1,offset:.26},{transform:'scale(1)',opacity:1,offset:.72},{transform:'scale(1.1)',opacity:0}],{duration:red?1500:big?1250:850}).onfinish=()=>{v.textContent=''}};
 startGL();
+
+}
+{
+// Things to draw, by topic. Each topic has three lines: easy (1 point), medium (2) and hard (3).
+// Separate with |. Add new words to the end of a line, and new topics to the end of the list.
+const DRAW=[
+['Animals',
+`Cat|Dog|Fish|Snake|Rabbit|Duck|Turtle|Elephant|Giraffe|Pig|Cow|Frog|Spider|Butterfly|Owl|Penguin|Snail|Mouse`,
+`Octopus|Kangaroo|Flamingo|Peacock|Hedgehog|Jellyfish|Seahorse|Lobster|Squirrel|Skunk|Bald eagle|Camel|Bat|Shark|Koala|Beaver`,
+`Chameleon|Porcupine|Platypus|Hibernation|Guard dog|Night owl|Copycat|Bird nest|Stampede|Beehive|Cat nap|Goldfish bowl|Fly swatter|Sheepdog|Cocoon`],
+['Food and drink',
+`Pizza|Banana|Apple|Ice cream cone|Carrot|Hot dog|Hamburger|Donut|Egg|Cheese|Strawberry|Pineapple|Watermelon|Cupcake|French fries|Lollipop`,
+`Spaghetti|Taco|Sushi|Pancakes|Popcorn|Waffle|Popsicle|Milkshake|Corn on the cob|Pretzel|Fried egg|Birthday cake|Fortune cookie|Peanut butter|Hot chocolate`,
+`Brain freeze|Leftovers|Burnt toast|Food fight|Drive-through|Spill the beans|Cookie jar|Pie-eating contest|Lemonade stand|Picky eater|Grocery list|Buffet|Secret recipe|Food truck|Midnight snack`],
+['Around the house',
+`Bed|Chair|Table|Lamp|Door|Clock|Key|Book|Spoon|Toothbrush|Bathtub|Toilet|Television|Phone|Umbrella|Candle|Ladder`,
+`Vacuum cleaner|Washing machine|Toaster|Light bulb|Flashlight|Fireplace|Scissors|Mailbox|Garden hose|Mousetrap|Blender|Teapot|Backpack|Battery|Doghouse|Piggy bank`,
+`Alarm clock|Laundry day|Leaky faucet|Junk drawer|Garage sale|Homework|Bedtime|Low battery|Remote control|Spring cleaning|Power outage|Welcome mat|Babysitter|Missing sock|Squeaky door`],
+['Places',
+`House|Beach|Mountain|Island|Bridge|Farm|Castle|School|Tent|Pool|Zoo|Road|Tree house|Barn|City`,
+`Lighthouse|Igloo|Pyramid|Volcano|Waterfall|Windmill|Haunted house|Eiffel Tower|Statue of Liberty|Playground|Movie theater|Desert|Library|Hospital|Space station`,
+`Gas station|Dead end|Desert island|Bermuda Triangle|Prison|Waiting room|Car wash|Water park|Museum|Elevator|Dentist's office|Campground|Ghost town|North Pole|Hotel lobby`],
+['People and characters',
+`Baby|Clown|King|Queen|Pirate|Ghost|Robot|Witch|Princess|Cowboy|Angel|Snowman|Superhero|Skeleton|Dinosaur`,
+`Astronaut|Ninja|Mermaid|Wizard|Vampire|Mummy|Knight|Dragon|Unicorn|Chef|Firefighter|Ballerina|Scuba diver|Alien|Doctor`,
+`Tooth fairy|Mad scientist|Magician|Detective|Lifeguard|Referee|Bigfoot|Tour guide|Bodyguard|Tightrope walker|Invisible man|Pickpocket|Loch Ness Monster|Weather reporter|Stunt double`],
+['Nature and weather',
+`Sun|Moon|Star|Cloud|Rainbow|Tree|Flower|Snowflake|Lightning|Mushroom|Cactus|Leaf|Rain|Fire|River`,
+`Tornado|Shooting star|Palm tree|Spider web|Puddle|Sunflower|Cave|Iceberg|Sunset|Four-leaf clover|Pine cone|Rose|Vine|Ocean wave|Seashell`,
+`Eclipse|Avalanche|Black hole|Quicksand|Heat wave|Shadow|Food chain|Echo|Raining cats and dogs|Gravity|Snow day|Low tide|Migration|Solar system|Fossil`],
+['Sports and games',
+`Football|Basketball|Baseball bat|Kite|Swing|Bicycle|Slide|Tennis|Soccer goal|Dice|Skateboard|Balloon|Jump rope|Trophy|Swimming`,
+`Bowling|Fishing|Golf|Archery|Boxing|Juggling|Trampoline|Seesaw|Tug of war|Surfing|Ice skating|Darts|Chess|Hopscotch|Weightlifting`,
+`Hide and seek|Musical chairs|Staring contest|Arm wrestling|Marathon|Slam dunk|Treasure hunt|Yoga|Relay race|Belly flop|Photo finish|Hole in one|Karate|Video game|Synchronized swimming`],
+['Getting around',
+`Car|Boat|Bus|Train|Airplane|Rocket|Truck|Wheel|Bike|Sled|Horse|Canoe|Road sign|Stop sign|Traffic light`,
+`Submarine|Helicopter|Hot air balloon|Tractor|Fire truck|Roller coaster|Ferris wheel|Pirate ship|Motorcycle|Parachute|Shopping cart|Wheelbarrow|School bus|Escalator|Compass`,
+`Traffic jam|Flat tire|Road trip|Lost luggage|Parallel parking|Speeding ticket|Shipwreck|Driving test|Jet lag|Hitchhiker|Time machine|Tow truck|Seasick|Magic carpet|Shortcut`],
+['Holidays and parties',
+`Present|Pumpkin|Candy cane|Christmas tree|Party hat|Heart|Bunny|Bell|Cake|Easter egg|Mask|Confetti|Turkey|Fireworks|Santa's hat`,
+`Gingerbread house|Reindeer|Stocking|Sleigh|Snow globe|Jack-o'-lantern|Piñata|Wedding dress|Costume|Snowball fight|Valentine|Balloon animal|Wreath|Elf|Disco ball`,
+`Secret Santa|Surprise party|New Year's Eve|Trick or treat|Mistletoe|Making a wish|Wrapping paper|Honeymoon|Karaoke|Family photo|Leap year|Black Friday|Ugly sweater|April Fools' Day|Conga line`],
+['Sayings and feelings',
+`Happy|Sad|Angry|Sleepy|Love|Surprised|Cold|Hot|Scared|Hungry|Laughing|Crying|Strong|Shy|Sick`,
+`Piece of cake|Cold feet|Couch potato|Broken heart|Dizzy|Bad hair day|Sunburn|Hiccups|Daydream|Early bird|Lucky|Nightmare|Bored|Big mouth|Two peas in a pod`,
+`Butterflies in your stomach|Needle in a haystack|Fish out of water|Elephant in the room|Bull in a china shop|Stage fright|Jealousy|Wild goose chase|Peer pressure|When pigs fly|Break a leg|Head in the clouds|Under the weather|On thin ice|Growing up`]
+].map(([t,...l])=>[t,l.map(x=>x.split('|'))]);
+// The drawing itself, the same on the phone and on the TV. A drawing is a list of small steps:
+// [0,color,width,x,y,...] starts a line, [1,x,y,...] carries it on, [2] takes the last thing back, [3] wipes it clean.
+const INK_W=1200,INK_H=900,INK_C=['#1b0f38','#e8261c','#ff8a1f','#ffd21f','#2fa84f','#2f7de0','#8a45d8','#ff7fc0','#8b5a2b','#ffffff'],INK_N=['Black','Red','Orange','Yellow','Green','Blue','Purple','Pink','Brown','Eraser'],INK_S=[9,20,46];
+const inkOk=s=>{if(!Array.isArray(s)||s.length>900||!s.every(v=>Number.isInteger(v)&&v>=-50&&v<=1300))return false;const o=s[0];
+ return o===0?s.length>=5&&s.length%2===1&&!!INK_C[s[1]]&&!!INK_S[s[2]]:o===1?s.length>=3&&s.length%2===1:(o===2||o===3)&&s.length===1};
+const inkSheet=()=>{const canvas=document.createElement('canvas');canvas.width=INK_W;canvas.height=INK_H;const x=canvas.getContext('2d');let items=[],wait=[],raf=0;x.lineCap=x.lineJoin='round';
+ const blank=()=>{x.fillStyle='#fff';x.fillRect(0,0,INK_W,INK_H)};
+ // Draws a line from its point number i on, curving through the middles so it looks smooth.
+ const line=(l,i)=>{const p=l.p,n=p.length/2;x.strokeStyle=x.fillStyle=INK_C[l.c];x.lineWidth=INK_S[l.w];
+  if(!i){x.beginPath();x.arc(p[0],p[1],INK_S[l.w]/2,0,7);x.fill();i=1}if(i>=n)return;const X=k=>p[2*k],Y=k=>p[2*k+1],mx=k=>(X(k-1)+X(k))/2,my=k=>(Y(k-1)+Y(k))/2;
+  x.beginPath();if(i===1)x.moveTo(X(0),Y(0));else x.moveTo(mx(i-1),my(i-1));for(let k=i;k<n;k++)k===1?x.lineTo(mx(1),my(1)):x.quadraticCurveTo(X(k-1),Y(k-1),mx(k),my(k));x.lineTo(X(n-1),Y(n-1));x.stroke()};
+ const all=()=>{blank();items.slice(items.map(l=>!l.p).lastIndexOf(true)+1).forEach(l=>line(l,0))};
+ const add=s=>{if(s[0]===0){const l={c:s[1],w:s[2],p:s.slice(3)};items.push(l);line(l,0)}else if(s[0]===1){const l=items[items.length-1];if(!l||!l.p)return;const i=l.p.length/2;l.p.push(...s.slice(1));line(l,i)}
+  else if(s[0]===2){items.pop();all()}else if(items.length&&items[items.length-1].p){items.push({});blank()}};
+ // Steps arrive in bursts, so the TV lets the points out evenly.
+ const flow=()=>{raf=0;let k=Math.max(2,Math.ceil(wait.reduce((a,s)=>a+s.length/2,0)/7));while(k>0&&wait.length){const s=wait[0],h=s[0]?1:3,n=(s.length-h)/2;if(n<=k){add(s);wait.shift();k-=Math.max(1,n)}else{add(s.slice(0,h+2*k));wait[0]=[1,...s.slice(h+2*k)];k=0}}if(wait.length)raf=requestAnimationFrame(flow)};
+ blank();
+ return{canvas,add,get empty(){return!items.length&&!wait.length},later(s){wait.push(s);if(document.hidden){wait.forEach(add);wait=[]}else if(!raf)raf=requestAnimationFrame(flow)},reset(list=[]){items=[];wait=[];blank();list.forEach(add)}}};
+// Turns touches on a sheet into steps. can() says if drawing is allowed, pen() gives [color, width], out(step) gets each step.
+const inkPen=(sheet,can,pen,out)=>{const c=sheet.canvas;let id=null,last=null,buf=[],start=false,timer=0;
+ const flush=()=>{clearTimeout(timer);timer=0;if(!buf.length)return;out(start?[0,...pen.now,...buf]:[1,...buf]);start=false;buf=[]};
+ const put=e=>{const r=c.getBoundingClientRect(),lim=(v,m)=>Math.max(0,Math.min(m,Math.round(v))),p=[lim((e.clientX-r.left)/r.width*INK_W,INK_W),lim((e.clientY-r.top)/r.height*INK_H,INK_H)];
+  if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<5)return;const first=!last;last=p;sheet.add(first?[0,...pen.now,...p]:[1,...p]);buf.push(...p);if(buf.length>300)flush();else if(!timer)timer=setTimeout(flush,90)};
+ const end=e=>{if(e.pointerId!==id)return;id=null;last=null;flush()};
+ c.style.touchAction='none';
+ c.addEventListener('pointerdown',e=>{if(id!==null||!can())return;e.preventDefault();id=e.pointerId;last=null;pen.now=pen();start=true;try{c.setPointerCapture(id)}catch(x){}put(e)});
+ c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!can())return end(e);const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(put)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>c.addEventListener(t,end));c.addEventListener('contextmenu',e=>e.preventDefault());
+ return{flush,get down(){return id!==null}}};
+// Draw and guess. One player picks a topic and a word on their phone and draws it. The drawing shows live on the TV,
+// everyone calls out guesses, and the artist taps the player who got it.
+// Phases in S.g.ph: pick (choosing a topic), peek (this screen only: look away), words, draw, done.
+// g.here is true when the artist uses this screen instead of a phone.
+const SECS=90;
+const sk=()=>S&&S.g&&S.g.k==='sketch'&&!S.g.over?S.g:null,skOn=()=>S&&S.screen==='game'?sk():null;
+const byId=id=>everyone().find(p=>p.id===id),artist=g=>{const p=byId(g.who);return p?p.n:S.teams[g.turn].name};
+const linked=id=>!!id&&(window.linkedIds||[]).includes(id);
+const drawnWord=g=>DRAW[g.top][1][g.w[0]][g.w[1]],worthW=g=>g.w[0]+1;
+// One easy, one medium and one hard word from a topic. They stay the same if the artist looks at another topic and comes back.
+const deal=t=>S.g.dealt[t]=S.g.dealt[t]||DRAW[t][1].map((l,i)=>[i,fresher('sk'+t+'.'+i,l.map((x,j)=>j),1)[0]]);
+const setTurn=t=>{const pl=S.teams[t].pl;return{ph:'pick',tid:Math.random().toString(36).slice(2,9),who:pl.length?pl[(S.g.up[t]||0)%pl.length].id:0,top:-1,dealt:{},w:null,ms:SECS*1000,here:false,was:null,msg:''}};
+// Everyone draws at least once. Small groups draw more often, for a game of about ten minutes.
+const once=()=>n()*Math.max(1,...S.teams.map(t=>t.pl.length)),times=()=>S.skn||Math.max(1,Math.round(8/once()));
+NEW.sketch=()=>({...setTurn(S.g.turn),left:once()*times(),sc:S.teams.map(()=>0)});
+// Everybody who could have guessed it, as [value, name, color, player]. Sides with no names on them count as one guesser.
+const guessers=g=>[].concat(...S.teams.map((t,i)=>t.pl.length?t.pl.filter(p=>p.id!==g.who).map(p=>['p'+p.id,p.n,S.solo?hue(i):PC[p.c][1],p]):i===g.turn&&S.teams.some(t=>t.pl.length)?[]:[['t'+i,t.name,hue(i),null]]));
+const sideOf=v=>v[0]==='t'?+v.slice(1):S.teams.findIndex(t=>t.pl.some(p=>p.id===+v.slice(1)));
+
+/* the drawing: kept outside S, so Undo and saving stay light */
+const sheet=inkSheet();let ink={k:'',d:'',cid:'',log:[]},inkSave=0,pen=[0,1],lastAck=0;
+try{const i=JSON.parse(localStorage.getItem('gn-ink'));if(i&&Array.isArray(i.log)&&i.log.every(inkOk)){ink=i;sheet.reset(ink.log)}}catch(e){}
+const keep=()=>{if(!inkSave)inkSave=setTimeout(()=>{inkSave=0;try{localStorage.setItem('gn-ink',JSON.stringify(ink))}catch(e){}},700)};
+const newInk=(k,d='',cid='')=>{ink={k,d,cid,log:[]};sheet.reset();keep()};
+const hand=inkPen(sheet,()=>{const g=skOn();return!!(g&&g.here&&g.ph==='draw'&&tm)},()=>pen,s=>{ink.log.push(s);keep()});
+const place=()=>{const g=skOn(),b=$('.sk-in');if(!g||!b)return;if(ink.k!==g.tid)newInk(g.tid);b.replaceChildren(sheet.canvas)};
+
+const ticking=()=>{const g=sk();if(g&&g.ph==='draw'&&tm)g.ms=Math.max(0,tm.end-Date.now())};
+setInterval(ticking,250);
+const runClock=()=>{const g=S.g;clock(SECS,()=>{const g=sk();if(!g)return;g.ms=0;g.ph='done';g.msg='Time is up! Nobody got it.';bad();save();draw()});tm.end-=SECS*1000-g.ms};
+const award=v=>{const g=S.g,x=guessers(g).find(x=>x[0]===v);if(!x)return;const t=sideOf(v),k=worthW(g),side=S.teams[t].name,own=t===g.turn;ticking();tm=null;g.was=g.sc.slice();g.ph='done';g.sc[g.turn]+=k;g.sc[t]+=k+1;
+ const pts=k=>k+(k===1?' point':' points');g.msg=`${x[1]} got it! ${own?`${side} gets ${pts(2*k+1)}.`:`${side} gets ${pts(k+1)}, and ${S.teams[g.turn].name} gets ${k} for the drawing.`}`;fan()};
+Object.assign(A,{
+ skn(v){S.skn=+v},
+ sktopic(i){const g=S.g;i=+i;if(g.ph!=='pick'||!DRAW[i])return;g.top=i;deal(i);g.ph=g.here?'peek':'words';tap()},
+ sktopics(){const g=S.g;if(['peek','words'].includes(g.ph))g.ph='pick'},
+ skpick(i){const g=S.g,w=g.ph==='words'&&g.dealt[g.top][i];if(!w)return;g.w=w;g.ph='draw';newInk(g.tid);tap();runClock()},
+ skhere(){const g=S.g;if(g.ph==='pick')g.here=true},skpeek(){const g=S.g;if(g.ph==='peek')g.ph='words'},skphone(){const g=S.g;if(['pick','peek','words'].includes(g.ph)){g.here=false;g.ph='pick'}},
+ skgo(){const g=S.g;if(g.ph==='draw'&&!tm)runClock()},
+ skwho(v){if(S.g.ph==='draw')award(v)},
+ // Tapped the wrong person: the points go back and the clock carries on.
+ skoops(){const g=S.g;if(g.ph!=='done'||!g.was)return;g.sc=g.was;g.was=null;g.msg='';g.ph='draw';if(g.ms>0)runClock()},
+ skgive(){const g=S.g;if(g.ph!=='draw')return;ticking();tm=null;g.was=null;g.ph='done';g.msg='No points this time.'},
+ sknext(){const g=S.g;if(!['done','pick','words','peek'].includes(g.ph))return;g.left--;nextWho(g.turn);if(!g.left)return finish();nextTurn();Object.assign(g,setTurn(g.turn))},
+ skpen(c){pen=[+c,+c===9?2:pen[0]===9?1:pen[1]]},sksize(w){pen=[pen[0],+w]},
+ skundo(){const g=S.g;if(g.here&&g.ph==='draw'){ink.log.push([2]);sheet.add([2]);keep()}},
+ skclear(){const g=S.g;if(g.here&&g.ph==='draw'){ink.log.push([3]);sheet.add([3]);keep()}}});
+['skpen','sksize','skundo','skclear','skpeek','skhere','skphone','sktopics','skn'].forEach(k=>A[k].quiet=1);
+
+const skArt=`<svg viewBox="0 0 336 236"><defs><linearGradient id="ska" x2="0" y2="1"><stop stop-color="#ffe48a"/><stop offset=".5" stop-color="#ffb01f"/><stop offset="1" stop-color="#b8690a"/></linearGradient><linearGradient id="skb" x2="0" y2="1"><stop stop-color="#5a46dc"/><stop offset="1" stop-color="#1b1262"/></linearGradient><g id="skf" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-46 34V-6L0-42 46-6V34z" fill="#ff8a6a" stroke="#1b0f38" stroke-width="7"/><path d="M-60 4L0-44 60 4" stroke="#e8261c" stroke-width="9"/><path d="M-10 34V8H12V34" fill="#fff" stroke="#1b0f38" stroke-width="6"/><path d="M-84 36H84" stroke="#2fa84f" stroke-width="9"/><circle cx="76" cy="-42" r="13" fill="#ffd21f" stroke="#ff8a1f" stroke-width="6"/></g></defs>
+<ellipse cx="150" cy="222" rx="120" ry="10" fill="#0a052d" opacity=".4"/><path d="M96 200h84l14 20H82z" fill="url(#skb)"/><rect x="8" y="10" width="260" height="186" rx="18" fill="url(#ska)"/><rect x="18" y="20" width="240" height="166" rx="11" fill="#1b0f38"/><rect x="25" y="27" width="226" height="152" rx="7" fill="#fff"/><use href="#skf" transform="translate(116 104) scale(1.12)"/>
+<g transform="translate(252 158) rotate(11)"><rect x="-46" y="-70" width="92" height="142" rx="15" fill="url(#skb)" stroke="#fff4e4" stroke-width="5"/><rect x="-37" y="-56" width="74" height="106" rx="5" fill="#fff"/><use href="#skf" transform="translate(-1 0) scale(.4)"/><circle cy="61" r="5" fill="#fff4e4"/><g transform="translate(22 -22) rotate(38)"><path d="M-8-62h16V-14L0 4-8-14z" fill="#ffc62e" stroke="#7a3d05" stroke-width="3" stroke-linejoin="round"/><path d="M-8-62h16v11h-16z" fill="#ff7fc0" stroke="#7a3d05" stroke-width="3"/><path d="M-3.500-4L0 4 3.500-4z" fill="#1b0f38"/></g></g></svg>`;
+GAMES.sketch={name:'Draw and guess',c:'#ff93d2',line:'Draw on your phone, guess on the TV',art:skArt,how:[
+ 'Pick a topic and a secret word on your phone, then draw it. It shows on the TV as you go. No letters or numbers!',
+ 'Everyone else calls out guesses. When somebody gets it, the artist taps their name under the drawing.',
+ 'Words are worth 1, 2 or 3 to the artist\'s side. The side that guesses gets one more than that.'],
+ extra:['In teams, anyone but the artist can guess, and a team that guesses its own artist\'s drawing gets both scores.','Each drawing gets 90 seconds.'],
+ setup:()=>{const d=times();return`<div class="row">${[1,2,3].filter(k=>k===d||once()*k<=16).map(k=>btn('skn',`${k} each: ${Math.ceil(once()*k*1.3)} min`,k,k===d?'on':'','aria-label="'+k+(k>1?' drawings':' drawing')+' each"')).join('')}${phones()}</div>`}};
+const tools=()=>`<div class="sk-t"><div>${INK_C.map((c,i)=>btn('skpen','',i,(pen[0]===i?'on ':'')+(i===9?'er':''),`style="--c:${c}" aria-label="${INK_N[i]}"`)).join('')}</div><div>${INK_S.map((s,i)=>btn('sksize',`<i style="width:${[.4,.8,1.3][i]}rem;height:${[.4,.8,1.3][i]}rem"></i>`,i,pen[1]===i?'on':'',`aria-label="${['Thin','Medium','Thick'][i]}"`)).join('')}${btn('skundo','Undo line')}${btn('skclear','Clear')}</div></div>`;
+V.sketch=g=>{const t=g.turn,a=esc(artist(g)),p=g.ph,face=byId(g.who),card=h=>`<div class="slab bigcard sk-card"><div class="face">${h}</div></div>`,no=`${g.left} ${g.left===1?'drawing':'drawings'} left`;
+ const box=(w='Drawing')=>turnBox(t,w);
+ if(p==='pick'&&g.here)return frame(g,card(`<h1>${a}, pick a topic</h1><div class="sk-tp">${DRAW.map(([t],i)=>btn('sktopic',esc(t),i,'key3',`style="--c:${PC[i][1]}" ${i?'':'data-f'}`)).join('')}</div>`),`${box('Up next')}<div class="do">${window.PHONES?btn('skphone','Use a phone instead'):''}${btn('sknext','Skip this turn')}</div>`);
+ if(p==='pick'||p==='words'&&!g.here){const on=linked(g.who);return frame(g,card(`${face?tok(face.k,PC[face.c][1]):tok(piece(t),hue(t))}<h1>${a} is the artist</h1><p>${on?p==='words'?'The topic is '+esc(DRAW[g.top][0])+'.':'Pick a topic on your phone.':window.PHONES?'Join on your phone to draw, or draw on this screen.':'Draw on this screen. Everyone else guesses.'}</p>`),
+  `${box('Up next')}<p class="msg">${on?a+(p==='words'?' is picking a secret word.':' is picking a topic.'):no+'.'}</p><div class="do">${!on&&window.PHONES?phones():''}${p==='pick'?btn('skhere','Draw on this screen','',on?'':'go huge',on?'':'data-f'):''}${btn('sknext','Skip this turn')}</div>`)}
+ if(p==='peek')return frame(g,card(`<h1>Everyone but ${a}, look away!</h1><p>The secret words show next.</p>`),`${box('Up next')}<div class="do">${btn('skpeek','Show the words','','go huge','data-f')}${btn('sktopics','Go back')}</div>`);
+ if(p==='words')return frame(g,card(`<h1>${esc(DRAW[g.top][0])}</h1><div class="sk-w">${g.dealt[g.top].map(([l,i],k)=>btn('skpick',`<span>${esc(DRAW[g.top][1][l][i])}</span><b>${l+1}</b>`,k,'key3',`style="--c:${['#55d088','#ffd23f','#ff6a55'][l]}" ${k?'':'data-f'}`)).join('')}</div>`),`${box('Up next')}<p class="msg">Harder words are worth more.</p><div class="do">${btn('sktopics','Another topic')}</div>`);
+ const pic=`<div class="slab sk-pic"><div class="sk-in"></div></div>`;queueMicrotask(place);
+ const G=guessers(g),names=`<div class="sk-n ${G.length>6?'many':''}">${G.map(([v,nm,c,q])=>btn('skwho',(q?tok(q.k,c):'')+`<span>${esc(nm)}</span>`,v,'key3',`style="--c:${c}"`)).join('')}</div>`;
+ if(p==='draw')return frame(g,pic,!tm?`${box()}<p class="msg">The clock is stopped.</p><div class="do">${btn('skgo','Carry on','','go huge','data-f')}${btn('skgive','Show the word')}</div>`
+  :`${g.here?tools():box()}<div class="turn call sk-c"><small>${esc(DRAW[g.top][0])}</small><b class="count" id="secs">${mmss(tm.end-Date.now())}</b></div><p class="msg">Call out your guess! Who got it?</p>${names}<div class="do">${btn('skgive','Give up')}</div>`,'sk'+(g.here?' here':''));
+ return frame(g,pic,`${callBox(esc(drawnWord(g)),'was the word')}<p class="msg">${esc(g.msg)}</p><div class="do">${btn('sknext',g.left===1?'Final scores':'Next artist','','go huge','data-f')}${g.was?btn('skoops','Wrong person'):''}</div>`,'sk')};
+
+/* phones: see phone-buzzers/host.js, which calls these */
+window.linkedChanged=()=>{const g=skOn();if(g&&['pick','words'].includes(g.ph)&&!g.here&&!S.pop)draw()};
+// What one player's phone shows. Only the artist's phone gets the word.
+window.sketchFor=id=>{const g=skOn();if(!g||!id||g.who!==id||g.here&&!['draw','done'].includes(g.ph))return null;const live=g.ph==='draw'&&!!tm;
+ return{k:g.tid,ph:g.ph,here:g.here?1:0,tp:g.ph==='pick'?DRAW.map(x=>x[0]):[],top:g.top<0?'':DRAW[g.top][0],ws:g.ph==='words'?g.dealt[g.top].map(([l,i])=>[DRAW[g.top][1][l][i],l+1]):[],w:g.w?drawnWord(g):'',end:live?tm.end:0,ms:live?0:Math.round(g.ms),msg:g.ph==='done'?g.msg:'',oops:g.ph==='done'&&g.was?1:0,last:g.left===1?1:0,
+  s:g.ph==='draw'?guessers(g).map(x=>x.slice(0,3)):[]}};
+window.sketchNote=id=>{const g=skOn();if(!g||g.who===id)return'';const a=artist(g);return g.ph==='done'?'It was: '+drawnWord(g):g.ph==='draw'?DRAW[g.top][0]+'! Call out your guess':a+' is picking a '+(g.ph==='pick'?'topic':'word')};
+// Nobody rings in here, so phones drop an old "You rang in first".
+window.sketchIdle=()=>!!skOn();
+const PHONE_MAY={pick:['sktopic'],words:['skpick','sktopics'],draw:['skgo','skwho','skgive'],done:['sknext','skoops']};
+window.sketchDo=(id,m)=>{const g=skOn();if(!g||busy||g.who!==id||m.k!==g.tid||m.ph!==g.ph||!(PHONE_MAY[g.ph]||[]).includes(m.a))return;S.pop='';act(m.a,String(m.v===undefined?'':m.v).slice(0,8))};
+// Drawing steps from the artist's phone, numbered from m.n. The answer says how many steps have arrived, so the
+// phone can send again whatever got lost.
+window.sketchInk=(id,cid,m,alive)=>{const g=skOn();if(!g||g.who!==id||g.here||m.k!==g.tid||!['draw','done'].includes(g.ph)||!Array.isArray(m.c)||!Number.isInteger(m.n))return null;
+ const d=String(m.d||'').slice(0,12);if(ink.k!==g.tid)newInk(g.tid);
+ if(ink.d!==d){if(ink.cid&&ink.cid!==cid&&alive(ink.cid))return null;newInk(g.tid,d,cid)}
+ const gap=m.n>ink.log.length;if(!m.c.every(inkOk)||ink.log.length+m.c.length>20000)return null;if(!gap)m.c.slice(ink.log.length-m.n).forEach(s=>{ink.log.push(s);sheet.later(s)});if(m.c.length)keep();
+ const now=Date.now();if(!gap&&m.c.length&&now-lastAck<350)return null;lastAck=now;return{d,n:ink.log.length,gap:gap?1:0}};
 
 }
 // Added inside the main game, just before it starts (build.py puts it there).
@@ -5019,7 +5199,7 @@ const tell=force=>{if(!bus)return;const s=state(),j=JSON.stringify(s);if(force||
 const pad=cid=>{const p=phones[cid],boss=cid===ctl,P=people(),on=new Set(live().map(x=>x.pid).filter(Boolean)),ok=allowed(screen,p.pid,P,on);
  const small=b=>({id:b.id,l:b.l,c:b.c,go:b.go,on:b.on,...(b.g?{g:b.g,gi:b.gi}:{}),...(b.form?{form:1,val:b.val}:{})});
  const s=sheet(),h=hostOn()&&hostc===cid;
- return{t:'pad',cid,seq:0,may:mayHost(cid,s)?1:0,...(h&&s?{host:hostPad(s)}:{}),note:window.hosted&&!h&&s.ids.includes(p.pid)&&/play|steal/.test(s.ph)?(s.up&&(P.find(x=>x.id===p.pid)||{}).n!==s.up?s.up+' is guessing':'Say your guess out loud'):'',msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
+ return{t:'pad',cid,seq:0,may:mayHost(cid,s)?1:0,...(h&&s?{host:hostPad(s)}:{}),...(window.sketchFor&&p.pid?{sk:window.sketchFor(p.pid)}:{}),note:window.sketchNote&&window.sketchNote(p.pid)||(window.hosted&&!h&&s.ids.includes(p.pid)&&/play|steal/.test(s.ph)?(s.up&&(P.find(x=>x.id===p.pid)||{}).n!==s.up?s.up+' is guessing':'Say your guess out loud'):''),msg:screen.msg,mine:screen.all.filter(ok).slice(0,60).map(b=>({...small(b),big:BIG[b.a]||''})),
   boss:boss?1:0,...(boss?{all:screen.all.slice(0,90).map(b=>({...small(b),nav:/^(home|undo|mute|exit|startp|resume)$/.test(b.a)||b.a==='pop'&&b.v?1:0}))}:{})}};
 const give=(cid,force)=>{if(!bus||!screen||!phones[cid])return;const m=pad(cid),j=JSON.stringify(m),k=[m.mine,m.all||[],m.host?[...m.host.a,...m.host.btns]:[]].map(l=>l.map(b=>b.id).join()).join('|'),v=revs[cid]||(revs[cid]={n:0,k:''});
  // Counts how often this phone's own buttons changed. A tap that was meant for an older set is dropped, so a
@@ -5029,8 +5209,10 @@ const share=()=>{hostSync();screen=scan();if(bus)live().forEach(p=>give(p.cid))}
 const pressed=(cid,m)=>{if(done.includes(m.uid))return;share();const b=screen.all.find(b=>b.id===m.id),boss=cid===ctl,P=people();
  if(!b||!(boss&&m.boss||hostOn()&&cid===hostc&&HOSTS.includes(b.a)||allowed(screen,phones[cid].pid,P,new Set(live().map(x=>x.pid).filter(Boolean)))(b))||m.seq!==(revs[cid]||{}).n&&!ANYTIME.includes(b.a))return give(cid,true);
  done.push(m.uid);if(done.length>60)done.shift();if(panel&&boss)hide();press(b,m.text);look();share()};
-const look=()=>{const sides=ringing(),k=sides&&sides.join();
- if(!sides)open=null;else if(!open||open.k!==k){open={k,sides,rid:run+(++round),at:Date.now()};won=null;tries=[];clearTimeout(timer);timer=null}
+// The game asks which players have a phone here (Draw and guess needs the artist's).
+let toldIds='';const linkedNow=()=>{const ids=[...new Set(live().map(p=>p.pid).filter(Boolean))].sort((a,b)=>a-b),j=ids.join();if(j===toldIds)return;toldIds=j;window.linkedIds=ids;if(window.linkedChanged)window.linkedChanged()};
+const look=()=>{linkedNow();const sides=ringing(),k=sides&&sides.join();
+ if(!sides){open=null;if(won&&window.sketchIdle&&window.sketchIdle())won=null}else if(!open||open.k!==k){open={k,sides,rid:run+(++round),at:Date.now()};won=null;tries=[];clearTimeout(timer);timer=null}
  mark();tell();share()};
 // A quarter second after the first press arrives, the earliest press wins, so a slower connection does not lose by itself.
 const judge=()=>{timer=null;const ok=tries.filter(x=>open&&x.rid===open.rid).sort((a,b)=>a.at-b.at)[0];tries=[];if(!ok)return;
@@ -5044,6 +5226,9 @@ const heard=m=>{const cid=String(m.cid||'').slice(0,20),now=Date.now();if(!cid)r
  if(m.t==='hi'){bus.send({t:'time',cid,sent:m.sent,now});if(!old||m.ask)tell(true);else tell()}
  if(m.t==='hi'&&(m.ask||!old))give(cid,true);
  if(m.t==='press')pressed(cid,m);
+ // Draw and guess: the artist's choices, and the drawing itself.
+ if(m.t==='sk'&&pid&&window.sketchDo&&!done.includes(m.uid)){done.push(m.uid);if(done.length>60)done.shift();window.sketchDo(pid,m);look()}
+ if(m.t==='ink'&&pid&&window.sketchInk){const a=window.sketchInk(pid,cid,m,c=>!!phones[c]&&now-phones[c].at<26000);if(a)bus.send({t:'inkok',cid,k:m.k,...a})}
  if(m.t==='ctl'){if(!m.on){if(ctl===cid)setCtl('')}else if(!ctl||ctl===cid||!phones[ctl]||now-phones[ctl].at>60000){setCtl(cid);hide()}tell(true);give(cid,true)}
  if(m.t==='host'){const s=sheet();if(!m.on){if(hostc===cid){if(pid&&s&&/face|play|steal/.test(s.ph||'')&&!barred.ids.includes(pid)){barred.key=s.key;barred.ids.push(pid)}setHost('')}}else if(mayHost(cid,s))setHost(cid);look();give(cid,true)}
  if(m.t==='show'&&cid===ctl)panel?hide():show();
